@@ -78,9 +78,13 @@ the judge's prompt, and the visitor's key is handled only by the runtime.
 
 ## Decisions and trade-offs
 
-- **No UI framework, no CDN.** The page holds an AI key in the browser, and the spec
-  asks publishers to minimise third-party scripts. Everything is self-hosted ES modules
-  and hand-written CSS under a strict Content Security Policy.
+- **No CDN, no build step, one small library.** The page holds an AI key in the
+  browser, and the spec asks publishers to minimise third-party scripts. So nothing
+  loads from another origin. The interface is ES modules and modern CSS (`light-dark()`
+  themes, view transitions, `<dialog>`), with one self-hosted, pinned library: Motion
+  (MIT) for the hero illustration and the scroll indicator. Fonts and icons are
+  self-hosted too. A component framework would add a build step and a dependency tree
+  to a page whose value is that anyone can read exactly what runs.
 - **No publisher-funded inference.** The organisers ask that visitors bring their own
   key, so it is clear whose interests the agent serves.
 - **A made-up research site.** No real site publishes an agent yet. It is labelled as

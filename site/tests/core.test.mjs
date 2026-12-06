@@ -121,8 +121,12 @@ test("prefilter reads ages and decides structured fields in code", () => {
 });
 
 test("judge accepts only a well-formed vote backed by the visitor's own words", () => {
-  assert.deepEqual(Judge.parseVote(vote("true", "F1", "58 years"), FACTS), { ok: true, answer: "true", factId: "F1" });
-  assert.deepEqual(Judge.parseVote("```json\n" + vote("unknown") + "\n```", FACTS), { ok: true, answer: "unknown", factId: null });
+  assert.deepEqual(Judge.parseVote(vote("true", "F1", "58 years"), FACTS), { ok: true, answer: "true", factId: "F1", factIds: ["F1"] });
+  assert.deepEqual(Judge.parseVote(vote("true", "F2,F1", "female"), FACTS).factIds, ["F2", "F1"]);
+  assert.deepEqual(Judge.parseVote(JSON.stringify({ answer: "true", fact: ["F1", "F2"], words: ["58", "female"] }), FACTS).factIds, ["F1", "F2"]);
+  assert.equal(Judge.parseVote(JSON.stringify({ answer: "true", fact: "F1,F2", words: ["58", "male patient"] }), FACTS).flag, "quoted words are not in the cited fact");
+  assert.equal(Judge.parseVote(vote("true", "F1,F2,F3,F1", "58"), FACTS).flag, "no stated fact cited");
+  assert.deepEqual(Judge.parseVote("```json\n" + vote("unknown") + "\n```", FACTS), { ok: true, answer: "unknown", factId: null, factIds: [] });
   assert.equal(Judge.parseVote(vote("true"), FACTS).flag, "no stated fact cited");
   assert.equal(Judge.parseVote(vote("true", "F9", "58"), FACTS).flag, "no stated fact cited");
   assert.equal(Judge.parseVote(vote("false", "F3", "type 1 diabetes"), FACTS).flag, "quoted words are not in the cited fact");

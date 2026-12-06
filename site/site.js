@@ -5,6 +5,7 @@
 //   - once booted, the engine is handed to the page, whose voting judge uses the
 //     runtime's own LLM client, so the visitor's key goes only to the router they chose.
 import { App } from "./js/app.js";
+import { toast } from "./js/toast.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -144,6 +145,7 @@ export class AssistantMount {
       App.page.blockedNotice = `A request to ${info.peerOrigin} was blocked on this page because it contained ${problems[0]}. Nothing was sent.`;
       await App.page.ledger.record("blocked", info.peerOrigin, `A request that contained ${problems.join(", ")}. Nothing was sent.`);
       App.page.renderResults();
+      toast("A request to a research site was blocked: it contained your details", "warn");
       return "decline";
     }
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet

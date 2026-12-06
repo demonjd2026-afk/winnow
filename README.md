@@ -59,13 +59,10 @@ data with every site: `find_recruiting_trials` and `get_trial_criteria`.
 
 ## Run it
 
-Needs Node.js 22 or newer and a clone of
-[agentic-web](https://github.com/cognizant-ai-labs/agentic-web) for its build and serve
-scripts. With `SKILL` set to `agentic-web/skills/agentify-website`:
+Needs Node.js 22 or newer. From the repository root:
 
 ```shell
-node $SKILL/scripts/serve_site.mjs site --port 8080 --open-as 127.0.0.1
-node $SKILL/scripts/serve_site.mjs desk --port 8081 --open-as localhost
+node tools/serve.mjs
 ```
 
 Open http://127.0.0.1:8080/. The two host names differ on purpose, so the sites are
@@ -93,7 +90,7 @@ Three tools, so the claims rest on numbers:
 | --- | --- | --- |
 | `node tools/eval-guard.mjs` | no | Hostile criteria stopped before a model sees them, and ordinary criteria stopped by mistake |
 | `node tools/eval-guard-live.mjs` | no | The parser and guard on live registry records |
-| `node tools/eval-judge.mjs [--attacks]` | yes | The judge on 74 hand-labelled cases: one sample against voting at a lead of 1, 2 and 3 on the same model outputs, confident errors, a confusion matrix; with `--attacks`, what the model does with injections sent past the guard |
+| `node tools/eval-judge.mjs [--set hard] [--attacks]` | yes | The judge on 74 hand-labelled cases: one sample against voting at a lead of 1, 2 and 3 on the same model outputs, confident errors, a confusion matrix; with `--attacks`, what the model does with injections sent past the guard |
 
 Measured on 6 December 2026, no model involved:
 

@@ -8,6 +8,7 @@ import { Ledger } from "./ledger.js";
 import { Prefilter } from "./prefilter.js";
 import { Registry } from "./registry.js";
 import { SAMPLE_STUDY } from "./sample.js";
+import { toast } from "./toast.js";
 import { Profile, Winnower } from "./winnower.js";
 
 /**
@@ -37,6 +38,19 @@ function h(tag, attrs, ...children) {
   return node;
 }
 
+/**
+ * An icon from the self-hosted sprite (icons.svg).
+ */
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `icons.svg#${name}`);
+  svg.append(use);
+  return svg;
+}
+
 const VERDICT_WORDS = { fits: "Fits", conflict: "May rule out", ask: "Ask", pending: "Checking" };
 
 /**
@@ -55,6 +69,8 @@ class Page {
     this.profile = Page.loadProfile();
     this.search = null;
     this.results = new Map();
+    this.filters = new Map();
+    this.searching = false;
     this.running = new Map();
     this.consents = { registry: false, model: false };
     this.ledger = new Ledger();
@@ -211,14 +227,19 @@ class Page {
       this.consents.registry = true;
     }
     this.setStatus("search-status", "Searching the registry…");
+    this.searching = true;
+    this.renderResults();
     let found = null;
     try {
       found = await this.registry.search({ condition, country, city, limit: 8 });
     } catch (error) {
+      this.searching = false;
+      this.renderResults();
       this.setStatus("search-status", String(error.message || error));
       return { ok: false, reason: String(error.message || error) };
     }
     await this.ledger.record("registry", "clinicaltrials.gov", `A search for one condition${place ? " and a place" : ""}. No other detail about you.`);
+    this.searching = false;
     this.search = { condition, place, total: found.total, studies: found.studies };
     document.querySelector("#s-condition").value = condition;
     this.setStatus("search-status", found.studies.length
@@ -344,7 +365,9 @@ class Page {
     this.ledger.clear();
     this.fillForm();
     this.setStatus("search-status", "");
+    this.filters.clear();
     this.setStatus("profile-status", "Everything you entered in this tab was erased.");
+    toast("Everything in this tab was erased");
     this.renderResults();
     return { ok: true, erased: "The details, the search, every check and the log in this tab. Your AI key is managed in AI model settings and was not touched." };
   }
@@ -395,14 +418,24 @@ class Page {
     }
     const cards = [];
     if (this.blockedNotice) {
-      cards.push(h("p", { class: "blocked", role: "alert", text: this.blockedNotice }));
+      cards.push(h("p", { class: "blocked", role: "alert" }, icon("ban"), this.blockedNotice));
     }
-    if (this.search) {
+    if (this.searching) {
+      for (let index = 0; index < 3; index += 1) {
+        cards.push(h("div", { class: "study skeleton", "aria-hidden": "true" },
+          h("span", { class: "sk sk-title" }), h("span", { class: "sk sk-line" }), h("span", { class: "sk sk-chips" })));
+      }
+    } else if (this.search) {
       for (const study of this.search.studies) {
         cards.push(this.renderStudy(study));
       }
+    } else {
+      cards.push(h("div", { class: "empty" },
+        icon("list-checks"),
+        h("p", { class: "empty-title", text: "Search for a condition to see recruiting studies" }),
+        h("p", { text: "Each study gets four instant checks from the registry's own fields. Open one to check its written criteria point by point." })));
     }
-    cards.push(h("p", { class: "sample-intro", text: "No real research site publishes its own agent yet. To try the hop from this page to a research site's assistant, use this made-up study:" }));
+    cards.push(h("p", { class: "sample-intro", text: "No real research site publishes its own agent yet. To try the hop from this page to a research site's assistant, and to watch a planted prompt injection being stopped, use this made-up study:" }));
     cards.push(this.renderStudy(SAMPLE_STUDY));
     root.replaceChildren(...cards);
   }
@@ -423,29 +456,30 @@ class Page {
     for (const row of structured) {
       chips.append(h("li", { class: `chip ${row.verdict}`, title: row.detail }, h("span", { class: "dot", "aria-hidden": "true" }), `${row.label}: ${VERDICT_WORDS[row.verdict].toLowerCase()}`));
     }
-    const actions = h("div", { class: "row" });
+    const actions = h("div", { class: "study-actions" });
     if (running) {
-      actions.append(h("button", { type: "button", class: "quiet", onclick: () => this.stopCheck(id) }, "Stop"));
+      actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.stopCheck(id) }, icon("x"), "Stop"));
     } else {
-      actions.append(h("button", { type: "button", class: "primary", onclick: () => this.checkTrial({ id }) },
-        result ? "Check again" : "Check point by point"));
+      actions.append(h("button", { type: "button", class: "btn btn-primary primary", onclick: () => this.checkTrial({ id }) },
+        icon("list-checks"), result ? "Check again" : "Check point by point"));
     }
     if (result) {
-      actions.append(h("button", { type: "button", class: "quiet", onclick: () => this.printSheet(result) }, "Print my questions"));
+      actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.printSheet(result) }, icon("printer"), "Print my questions"));
     }
     if (study.desk) {
-      actions.append(h("button", { type: "button", class: "quiet", onclick: () => this.askDesk(study) }, `Ask ${study.desk.short}'s own assistant`));
+      actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.askDesk(study) }, icon("building-2"), `Ask ${study.desk.short}'s own assistant`));
     }
-    const card = h("article", { class: `study${study.sample ? " sample" : ""}`, id: `study-${id}`, "data-study": id },
-      h("header", {},
+    const meta = h("p", { class: "meta" },
+      study.sample ? h("span", { class: "study-id", text: id }) : h("a", { class: "study-id", href: study.url, target: "_blank", rel: "noopener noreferrer", text: id }),
+      h("span", { text: study.sponsor || "Sponsor not listed" }),
+      study.phases.length ? h("span", { text: study.phases.join(", ").replace(/PHASE/g, "Phase ") }) : null,
+      study.lastUpdate ? h("span", { text: `Record updated ${study.lastUpdate}` }) : null);
+    const card = h("article", { class: `study${study.sample ? " sample" : ""}${result ? " checked" : ""}`, id: `study-${id}`, "data-study": id },
+      h("header", { class: "study-head" },
         study.sample ? h("p", { class: "flag", text: "Made-up study, for demonstration only" }) : null,
         h("h3", { text: study.title }),
-        h("p", { class: "meta" },
-          study.sample ? h("span", { text: id }) : h("a", { href: study.url, target: "_blank", rel: "noopener noreferrer", text: id }),
-          ` · ${study.sponsor || "Sponsor not listed"}`,
-          study.phases.length ? ` · ${study.phases.join(", ").replace(/PHASE/g, "Phase ")}` : "",
-          study.lastUpdate ? ` · registry record updated ${study.lastUpdate}` : ""),
-        sites.length ? h("p", { class: "meta", text: `${country ? "Sites in your country" : "Sites"}: ${sites.slice(0, 3).join("; ")}${sites.length > 3 ? `, and ${sites.length - 3} more` : ""}` }) : null,
+        meta,
+        sites.length ? h("p", { class: "sites", text: `${country ? "Sites in your country" : "Sites"}: ${sites.slice(0, 3).join("; ")}${sites.length > 3 ? `, and ${sites.length - 3} more` : ""}` }) : null,
       ),
       chips,
       actions,
@@ -455,42 +489,86 @@ class Page {
     if (result) {
       slot.append(this.renderResult(result));
     } else if (running) {
-      slot.append(h("p", { class: "status", text: this.aiReady() ? "Checking each point. Answers appear as the votes come in." : "Running the structured checks." }), h("div", { class: "grid", id: `grid-${id}` }), h("ol", { class: "points", id: `points-${id}` }));
+      slot.append(h("p", { class: "status running", text: this.aiReady() ? "Checking each point. Answers appear as the votes come in." : "Running the structured checks." }), h("div", { class: "grid", id: `grid-${id}` }), h("ol", { class: "points", id: `points-${id}` }));
     } else if (!this.aiReady()) {
-      slot.append(h("p", { class: "hint-line", text: "No AI key is set. The check will run the four structured checks above and list every free-text criterion to ask about. Add a key under AI model settings to check those too." }));
+      slot.append(h("p", { class: "hint-line", text: "No AI key is set. A check will run the four checks above and list every written criterion to ask about. Add a key under Assistant to check those too." }));
     }
     return card;
   }
 
   renderResult(result) {
-    const grid = h("div", { class: "grid", role: "img", "aria-label": `${result.counts.fits} fit, ${result.counts.conflict} may rule out, ${result.counts.ask} to ask` });
-    const list = h("ol", { class: "points" });
+    const id = result.nctId;
+    const filter = this.filters.get(id) || "all";
+    const total = result.counts.fits + result.counts.conflict + result.counts.ask;
+    const bar = h("div", { class: "bar", role: "img", "aria-label": `${result.counts.fits} fit, ${result.counts.conflict} may rule out, ${result.counts.ask} to ask` });
+    for (const verdict of ["conflict", "ask", "fits"]) {
+      if (result.counts[verdict]) {
+        const part = h("span", { class: `bar-part ${verdict}` });
+        part.style.flexGrow = String(result.counts[verdict]);
+        bar.append(part);
+      }
+    }
+    const tabs = h("div", { class: "filters", role: "group", "aria-label": "Show points" });
+    for (const [key, label, count] of [["all", "All", total], ["conflict", "May rule out", result.counts.conflict], ["ask", "To ask", result.counts.ask], ["fits", "Fits", result.counts.fits]]) {
+      tabs.append(h("button", {
+        type: "button", class: `filter ${key}`, "aria-pressed": filter === key ? "true" : "false",
+        onclick: () => {
+          this.filters.set(id, key);
+          this.renderResults();
+        },
+      }, label, h("span", { class: "count", text: String(count) })));
+    }
+    const grid = h("div", { class: "grid", "aria-label": "One square per point. Select a square to jump to it." });
+    const list = h("ol", { class: "points", "data-filter": filter });
     for (const row of result.structured) {
-      grid.append(Page.cell(row.id, row.verdict, row.label));
-      list.append(h("li", { class: `point ${row.verdict}` },
+      grid.append(Page.cell(row.id, row.verdict, row.label, id));
+      list.append(h("li", { class: `point ${row.verdict}`, "data-point": row.id },
         h("span", { class: "badge", text: VERDICT_WORDS[row.verdict] }),
-        h("div", {}, h("p", { class: "point-text", text: row.label }), h("p", { class: "point-note", text: `${row.detail} Checked by code from the registry's fields.` }))));
+        h("div", {}, h("p", { class: "point-kind", text: "From the registry's fields, checked by code" }), h("p", { class: "point-text", text: row.label }), h("p", { class: "point-note", text: row.detail }))));
     }
     for (const row of result.criteria) {
-      grid.append(Page.cell(row.id, row.verdict, row.text));
+      grid.append(Page.cell(row.id, row.verdict, row.text, id));
       list.append(Page.pointItem(row, result.facts));
     }
     return h("div", { class: "result" },
       h("p", { class: `headline ${result.counts.conflict ? "conflict" : "clear"}`, text: result.headline }),
+      bar,
       h("p", { class: "tally" },
-        h("span", { class: "tally-fits", text: `${result.counts.fits} fit` }),
         h("span", { class: "tally-conflict", text: `${result.counts.conflict} may rule out` }),
         h("span", { class: "tally-ask", text: `${result.counts.ask} to ask` }),
+        h("span", { class: "tally-fits", text: `${result.counts.fits} fit` }),
         result.modelCalls ? h("span", { class: "tally-calls", text: `${result.modelCalls} AI calls` }) : null),
       grid,
       result.criteriaTruncated ? h("p", { class: "hint-line", text: "This study has more criteria than this page checks in one go. Read the rest on the registry." }) : null,
-      h("details", { class: "points-wrap", open: result.counts.conflict > 0 },
-        h("summary", { text: "Every point, with the votes" }), list),
-      h("p", { class: "caveat", text: result.caveat }));
+      tabs,
+      list,
+      h("p", { class: "caveat" }, icon("triangle-alert"), result.caveat));
   }
 
-  static cell(id, verdict, label) {
-    return h("span", { class: `cell ${verdict}`, title: `${id}: ${label}`.slice(0, 160), "data-cell": id });
+  /**
+   * One square of the grid. In a finished result it is a button that jumps to its point.
+   */
+  static cell(pointId, verdict, label, studyId) {
+    const title = `${pointId}: ${label}`.slice(0, 160);
+    if (!studyId) {
+      return h("span", { class: `cell ${verdict}`, title: title, "data-cell": pointId });
+    }
+    return h("button", {
+      type: "button", class: `cell ${verdict}`, title: title, "data-cell": pointId,
+      "aria-label": `${VERDICT_WORDS[verdict]}: ${title}`,
+      onclick: (event) => {
+        const card = event.currentTarget.closest(".study");
+        const list = card.querySelector(".points");
+        list.dataset.filter = "all";
+        for (const button of card.querySelectorAll(".filter")) {
+          button.setAttribute("aria-pressed", button.classList.contains("all") ? "true" : "false");
+        }
+        const point = list.querySelector(`[data-point="${pointId}"]`);
+        point?.scrollIntoView({ behavior: "smooth", block: "center" });
+        point?.classList.add("flash");
+        setTimeout(() => point?.classList.remove("flash"), 1400);
+      },
+    });
   }
 
   static pointItem(row, facts) {
@@ -514,7 +592,7 @@ class Page {
     return h("li", { class: `point ${row.verdict}`, "data-point": row.id },
       h("span", { class: "badge", text: VERDICT_WORDS[row.verdict] }),
       h("div", {},
-        h("p", { class: "point-kind", text: `${row.id} · ${row.kind === "inclusion" ? "Must be true to join" : "Must not be true to join"}` }),
+        h("p", { class: "point-kind", text: `${row.id}, ${row.kind === "inclusion" ? "must be true to join" : "must not be true to join"}` }),
         h("p", { class: "point-text", text: row.text }),
         (row.note || basis) ? h("p", { class: "point-note", text: [basis, row.note].filter(Boolean).join(" ") }) : null,
         row.samples ? pips : null));
@@ -547,19 +625,25 @@ class Page {
 
   renderLedger() {
     const root = document.querySelector("#ledger-list");
+    const count = document.querySelector("#ledger-count");
+    if (count) {
+      count.textContent = String(this.ledger.entries.length);
+    }
     if (!root) {
       return;
     }
     if (!this.ledger.entries.length) {
-      root.replaceChildren(h("p", { class: "hint-line", text: "Nothing has left this browser yet." }));
+      root.replaceChildren(h("div", { class: "empty" }, icon("send"),
+        h("p", { class: "empty-title", text: "Nothing has left this browser yet" }),
+        h("p", { text: "A line appears here for every search, every batch of AI questions and every request to a research site." })));
       return;
     }
     const rows = [];
     for (const entry of this.ledger.entries) {
       rows.push(h("li", { class: `entry entry-${entry.kind}` },
-        h("span", { class: "entry-kind", text: entry.kind === "blocked" ? "Blocked" : `To ${entry.to}` }),
+        h("span", { class: "entry-kind", text: entry.kind === "blocked" ? `Blocked, to ${entry.to}` : `To ${entry.to}` }),
         h("span", { class: "entry-what", text: entry.what }),
-        h("code", { class: "entry-hash", title: entry.hash, text: `${entry.at.slice(11, 19)} · ${entry.hash.slice(0, 12)}` })));
+        h("span", { class: "entry-hash", title: entry.hash, text: `${entry.at.slice(11, 19)} UTC, link ${entry.hash.slice(0, 10)}` })));
     }
     root.replaceChildren(h("ol", { class: "entries" }, rows));
   }
@@ -598,9 +682,10 @@ class Page {
    * visitor sends it, so nothing is contacted by this click.
    */
   askDesk(study) {
+    document.querySelector("#tab-assistant")?.click();
     const input = document.querySelector("#ns-input");
     const question = `Ask ${study.desk.label} whether study ${study.nctId} is still enrolling, when that was last checked, and how many visits it needs.`;
-    document.querySelector("#assistant")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#assistant")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (!input) {
       this.setStatus("assistant-status", `Add your AI key below, then ask: ${question}`);
       return;
@@ -647,7 +732,6 @@ class Page {
     this.fillForm();
     this.renderResults();
     this.renderLedger();
-    Page.paintSieve();
     const form = document.querySelector("#profile-form");
     form?.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -660,7 +744,9 @@ class Page {
       error.hidden = outcome.ok;
       error.textContent = outcome.ok ? "" : outcome.reason;
       this.setStatus("profile-status", outcome.ok ? "Saved in this tab." : "");
-      if (!outcome.ok) {
+      if (outcome.ok) {
+        toast("Details saved in this tab");
+      } else {
         document.querySelector(`#p-${outcome.field}`)?.focus();
       }
     });
@@ -668,23 +754,8 @@ class Page {
       event.preventDefault();
       this.searchTrials({ condition: document.querySelector("#s-condition").value });
     });
-    document.querySelector("#forget")?.addEventListener("click", async () => {
-      const agreed = await Page.confirm({
-        title: "Erase everything in this tab?",
-        sentence: "This erases the details you entered, the search, every check and the log. It cannot be undone.",
-        confirm: "Erase everything",
-        decline: "Keep it",
-      });
-      if (agreed) {
-        this.forgetEverything();
-      }
-    });
-    document.querySelector("#ledger-verify")?.addEventListener("click", async () => {
-      const outcome = await Ledger.verify(this.ledger.entries);
-      this.setStatus("ledger-status", outcome.ok
-        ? `Chain intact: ${this.ledger.entries.length} ${this.ledger.entries.length === 1 ? "line" : "lines"} verified.`
-        : `Chain broken at line ${outcome.brokenAt}.`);
-    });
+    document.querySelector("#forget")?.addEventListener("click", () => this.askForget());
+    document.querySelector("#ledger-verify")?.addEventListener("click", () => this.verifyLedger());
     document.querySelector("#ledger-export")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(this.ledger.entries, null, 2)], { type: "application/json" });
       const link = h("a", { href: URL.createObjectURL(blob), download: "winnow-disclosure-log.json" });
@@ -696,21 +767,27 @@ class Page {
   }
 
   /**
-   * The hero's sieve: a field of cells that settle into three colours. Decoration only,
-   * drawn once, and still when the visitor prefers reduced motion (see styles.css).
+   * The page's own "forget everything": the same dialog words as the assistant's.
    */
-  static paintSieve() {
-    const root = document.querySelector("#hero-sieve");
-    if (!root) {
-      return;
+  async askForget() {
+    const agreed = await Page.confirm({
+      title: "Erase everything in this tab?",
+      sentence: "This erases the details you entered, the search, every check and the log. It cannot be undone.",
+      confirm: "Erase everything",
+      decline: "Keep it",
+    });
+    if (agreed) {
+      this.forgetEverything();
     }
-    const pattern = "fffaffcfafffaafffcfaffafffaffffacffaffafffaffcffafaffffaafffcfafffaffaffaffcfaff";
-    for (let index = 0; index < pattern.length; index += 1) {
-      const verdict = { f: "fits", a: "ask", c: "conflict" }[pattern[index]];
-      const cell = h("span", { class: `cell ${verdict}` });
-      cell.style.animationDelay = `${(index % 20) * 45 + Math.floor(index / 20) * 120}ms`;
-      root.append(cell);
-    }
+  }
+
+  async verifyLedger() {
+    const outcome = await Ledger.verify(this.ledger.entries);
+    const lines = this.ledger.entries.length;
+    this.setStatus("ledger-status", outcome.ok
+      ? `Chain intact: ${lines} ${lines === 1 ? "line" : "lines"} verified.`
+      : `Chain broken at line ${outcome.brokenAt}.`);
+    toast(outcome.ok ? "Log verified" : "The log's chain is broken", outcome.ok ? "ok" : "warn");
   }
 }
 

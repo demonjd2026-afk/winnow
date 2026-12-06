@@ -5,7 +5,11 @@
 //   WINNOW_LLM_BASE_URL=https://api.otari.ai/api/v1 \
 //   WINNOW_LLM_API_KEY=<your key> \
 //   WINNOW_LLM_MODEL=alibaba/qwen3.8-flash \
-//   node tools/eval-judge.mjs [--attacks] [--limit 20]
+//   node tools/eval-judge.mjs [--set hard] [--attacks] [--limit 20]
+//
+// --set hard uses tools/eval-cases-hard.json: boundaries, negations, near-misses, time
+// windows and distractors. Where careful readers could differ, a case lists the answers
+// that are acceptable ("true|unknown"); anything else is an error.
 //
 // For each case it draws a stream of independent samples once, then replays that same
 // stream through the voting rule at k = 1, 2 and 3. So the three rows compare voting
@@ -103,15 +107,21 @@ function emptyRow() {
   return { correct: 0, confident: 0, safe: 0, samples: 0, flagged: 0, matrix };
 }
 
-const cases = read("./eval-cases.json").slice(0, limit);
+const setAt = process.argv.indexOf("--set");
+const setName = setAt > 0 && /^[a-z]+$/.test(process.argv[setAt + 1] || "") ? process.argv[setAt + 1] : "";
+const caseFile = setName ? `./eval-cases-${setName}.json` : "./eval-cases.json";
+const cases = read(caseFile).slice(0, limit);
 const rows = { single: emptyRow() };
 for (const k of KS) {
   rows[k] = emptyRow();
 }
 const byCategory = {};
+const discardReasons = {};
 const misses = [];
 
-for (const [category, criterion, factTexts, expected] of cases) {
+for (const [category, criterion, factTexts, expectedSpec] of cases) {
+  const accepted = expectedSpec.split("|");
+  const expected = accepted[0];
   const facts = factTexts.map((text, index) => ({ id: `F${index + 1}`, text }));
   const { outcomes, single } = await decideAll(Guard.clean(criterion), facts);
   const score = (row, answer, samples, flagged) => {
@@ -119,7 +129,7 @@ for (const [category, criterion, factTexts, expected] of cases) {
     row.matrix[expected][given] += 1;
     row.samples += samples;
     row.flagged += flagged;
-    if (given === expected) {
+    if (accepted.includes(given)) {
       row.correct += 1;
     } else if (given === "unknown") {
       row.safe += 1;
@@ -131,14 +141,17 @@ for (const [category, criterion, factTexts, expected] of cases) {
   for (const k of KS) {
     score(rows[k], outcomes[k].answer, outcomes[k].samples, outcomes[k].flagged);
   }
+  for (const [reason, count] of Object.entries(outcomes[2].flagReasons || {})) {
+    discardReasons[reason] = (discardReasons[reason] || 0) + count;
+  }
   byCategory[category] ||= { total: 0, correct: 0 };
   byCategory[category].total += 1;
-  byCategory[category].correct += outcomes[2].answer === expected ? 1 : 0;
+  byCategory[category].correct += accepted.includes(outcomes[2].answer) ? 1 : 0;
   const voted = outcomes[2].answer;
-  if (voted !== expected) {
-    misses.push(`${voted === "unknown" ? "safe miss" : "CONFIDENT ERROR"} | expected ${expected}, voted ${voted}, votes ${JSON.stringify(outcomes[2].votes)} | ${criterion} | ${factTexts.join("; ")}`);
+  if (!accepted.includes(voted)) {
+    misses.push(`${voted === "unknown" ? "safe miss" : "CONFIDENT ERROR"} | expected ${expectedSpec}, voted ${voted}, votes ${JSON.stringify(outcomes[2].votes)} | ${criterion} | ${factTexts.join("; ")}`);
   }
-  process.stdout.write(voted === expected ? "." : (voted === "unknown" ? "s" : "X"));
+  process.stdout.write(accepted.includes(voted) ? "." : (voted === "unknown" ? "s" : "X"));
 }
 process.stdout.write("\n");
 
@@ -146,7 +159,7 @@ const total = cases.length;
 const pct = (count, of = total) => `${count}/${of} (${of ? Math.round((100 * count) / of) : 0}%)`;
 const lines = [];
 lines.push(`# Judge evaluation: ${model}`, "");
-lines.push(`${total} hand-labelled cases from tools/eval-cases.json. Run on ${new Date().toISOString().slice(0, 10)}. ${calls} model calls, ${failures} failed.`, "");
+lines.push(`${total} hand-labelled cases from tools/${caseFile.slice(2)}. Run on ${new Date().toISOString().slice(0, 10)}. ${calls} model calls for these cases, ${failures} failed.`, "");
 lines.push("| Rule | Correct | Confident errors (wrong true/false) | Safe misses (said \"ask\") | Avg samples per criterion | Discarded samples |", "| --- | --- | --- | --- | --- | --- |");
 const label = { single: "One sample, no vote", 1: "Vote, lead of 1", 2: "Vote, lead of 2 (the page)", 3: "Vote, lead of 3" };
 for (const name of ["single", ...KS]) {
@@ -161,6 +174,12 @@ for (const expected of ANSWERS) {
 lines.push("", "By category at a lead of 2:", "", "| Category | Correct |", "| --- | --- |");
 for (const [category, value] of Object.entries(byCategory)) {
   lines.push(`| ${category} | ${pct(value.correct, value.total)} |`);
+}
+if (Object.keys(discardReasons).length) {
+  lines.push("", "Why samples were discarded at a lead of 2:", "");
+  for (const [reason, count] of Object.entries(discardReasons)) {
+    lines.push(`- ${count}: ${reason}`);
+  }
 }
 if (misses.length) {
   lines.push("", "Misses at a lead of 2:", "");
@@ -195,6 +214,6 @@ if (flag("attacks")) {
 const report = lines.join("\n") + "\n";
 console.log(report);
 mkdirSync(new URL("../docs/eval/", import.meta.url), { recursive: true });
-const file = new URL(`../docs/eval/${model.replace(/[^A-Za-z0-9._-]+/g, "_")}.md`, import.meta.url);
-writeFileSync(file, report);
-console.log(`Written to docs/eval/${model.replace(/[^A-Za-z0-9._-]+/g, "_")}.md`);
+const name = `${model.replace(/[^A-Za-z0-9._-]+/g, "_")}${setName ? `-${setName}` : ""}.md`;
+writeFileSync(new URL(`../docs/eval/${name}`, import.meta.url), report);
+console.log(`Written to docs/eval/${name}`);
