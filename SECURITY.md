@@ -14,6 +14,7 @@ answers which threat. Each control names the file and the test that covers it.
 | The AI model | Reading one criterion | Any decision, any instruction-following from data, any output format |
 | A research site (peer) | Facts about its own studies | Its instructions and replies as instructions; receiving anything about the visitor |
 | Other sites calling Winnow | Nothing | They get public registry data only |
+| Winnow's relay (free demo mode only) | Passing a model call on with the site's key | Keeping anything: it logs and stores no request |
 
 ## Threats and controls
 
@@ -35,7 +36,10 @@ answers which threat. Each control names the file and the test that covers it.
 | 14 | A peer changing the router or seeing the key | Enforced by the runtime: a peer network runs on the caller's router and model | `runtime/engine.js` | upstream |
 | 15 | Contact details passing through an agent | Registering interest happens in the research site's own window; the action takes a study id only and returns a reference | `desk/bridge/interest-window.js` | "a registered interest returns a reference" |
 | 16 | Tampering with the disclosure record | SHA-256 hash chain, verifiable in the page | `js/ledger.js` | "ledger detects tampering" |
-| 17 | Data at rest | The profile lives in `sessionStorage` for the tab and is erased by "Forget everything". Nothing is sent to this site's host: it serves static files | `js/app.js` | |
+| 17 | Data at rest | The profile lives in `sessionStorage` for the tab and is erased by "Forget everything". With the visitor's own key nothing is sent to this site's host: it serves static files | `js/app.js` | |
+| 18 | Free demo mode: the relay sees what the model sees | The page says so before the first send, in the consent dialog, the assistant panel and the sent log, and asks again if the route changes. The relay rebuilds the request from six fields, forwards no browser header, and logs and stores nothing. The private path stays one step away: with the visitor's own key the browser calls the provider directly and the relay is never used | `js/app.js`, `server/relay.js` | "the relay adds the site's key and passes on only the listed fields" |
+| 19 | Abuse of the site's key through the relay (LLM10) | The key is a server secret, never in a file or a response. The relay answers only this site's and its listed partner's origins, serves one model with its own `max_tokens`, limits body size, message and tool counts, and counts calls per visitor and per day in a Durable Object. A provider's error text is not passed on. Origin checks stop pages, not scripts, so the key also carries a hard spending limit at the provider | `server/relay.js`, `server/allowance-book.js`, `worker.js` | "each visitor and the whole site have a daily allowance", "the relay answers this site and its partners, and nobody else" |
+| 20 | The allowance becoming a visitor log | It stores a day, a total and one counter per visitor tag. A tag is a shortened one-day hash of the address; all tags are erased when the day changes | `server/allowance-book.js`, `Relay.visitorTag` | "the allowance keeps no address" |
 
 ## What is not covered
 

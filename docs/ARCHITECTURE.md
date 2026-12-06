@@ -45,7 +45,7 @@ never said.
 
 TrialGPT (Jin et al., Nature Communications 2024) established criterion-level matching
 with a model. Winnow differs in three ways: it aggregates in code, not with a model; it
-biases to "unknown"; and it runs in the patient's browser on the patient's key.
+biases to "unknown"; and it runs in the patient's browser, on the patient's own key when they add one.
 
 The bar is uneven on purpose. "Unknown" wins at a lead of 2; a "true" or "false" needs
 a lead of 3. Evaluation showed why: when a model infers something the facts do not say
@@ -78,7 +78,7 @@ the judge's prompt, and the visitor's key is handled only by the runtime.
 | Browser execution, parse and validate, bounded loop (§3.1) | `runtime/`, unchanged |
 | Grounded capability through registered site actions (§3.1) | `site-actions.js`: read, write and one irreversible action |
 | Load a named network from a second origin after consent (§3.2) | `trial_navigator` → `mistral_bay_desk`; `peer_policy` closed |
-| Pluggable inference with BYOK; key only to the router (§4) | runtime settings panel; no key in any published file (tested) |
+| Pluggable inference: a default router the site pays for, and BYOK; key only to the router (§4) | `llm_router.publisher_funded` and `server/relay.js`; runtime settings panel; no key in any published file (tested) |
 | Private context by exception, fail closed, user-owned writes (§5) | no `sly_data` is forwarded; egress guard; runtime dialog; interest window |
 | Observable execution (§5) | runtime trace panel plus the disclosure ledger |
 | Callable by peers | `bridge/bridge-actions.js`, checked with `check_partner.mjs` |
@@ -92,8 +92,15 @@ the judge's prompt, and the visitor's key is handled only by the runtime.
   (MIT) for the hero illustration and the scroll indicator. Fonts and icons are
   self-hosted too. A component framework would add a build step and a dependency tree
   to a page whose value is that anyone can read exactly what runs.
-- **No publisher-funded inference.** The organisers ask that visitors bring their own
-  key, so it is clear whose interests the agent serves.
+- **Free demo mode, with the private path one step away.** The spec lets a site publish
+  a default router it pays for (§4, "Default inference"). Winnow does, so that anyone can
+  try a check with no key: the page calls a relay on its own origin, which adds the
+  site's key from a server secret. The cost is that the relay, a server this site runs,
+  sees what the model sees. The page says so before the first send and records the route
+  in the sent log; the relay stores nothing; and a visitor who adds their own key leaves
+  the relay out entirely, because the browser then calls their provider directly. The
+  relay serves only the model named in the network files, the one the judge was
+  measured on, and counts calls per visitor and per day.
 - **A made-up research site.** No real site publishes an agent yet. It is labelled as
   made up everywhere, and real registry studies are never attributed to it.
 - **Registry order is kept.** Winnow does not rank studies, so it cannot favour one.

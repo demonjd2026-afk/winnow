@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f5c4d.svg)](LICENSE)
 [![Open Agentic Web: MVP Profile 0.3](https://img.shields.io/badge/open%20agentic%20web-MVP%20profile%200.3-1d4f91.svg)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-[![Tests: 37 passing](https://img.shields.io/badge/tests-37%20passing-0f5c4d.svg)](#tests)
+[![Tests: 37 passing](https://img.shields.io/badge/tests-46%20passing-0f5c4d.svg)](#tests)
 [![Third-party scripts: 0](https://img.shields.io/badge/third--party%20scripts-0-9a6200.svg)](SECURITY.md)
 
 <!-- After recording the demo: add docs/thumbnail.png and replace VIDEO_ID.
@@ -13,7 +13,10 @@
 
 Winnow checks recruiting clinical trials from ClinicalTrials.gov against a person's
 situation, one criterion at a time, in their own browser. The criteria come to the
-person. Their health details never go to a trial site, a recruiter or this site's host.
+person. Their health details never go to a trial site or a recruiter.
+
+The live site answers with no key: a free demo mode pays for the model through a small
+relay. Add your own key and the browser talks to your provider directly instead.
 
 It is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/):
 an open agentic website that conforms to MVP Profile 0.3, plus a second site on its own
@@ -42,7 +45,7 @@ medical fine print and guesses is worse than no model.
 | **Other people's text is data** | Registry text is cleaned of hidden characters, fenced with a one-time marker, and never sent to a model if it tries to instruct one. The bundled sample study carries a live injection so you can watch it being stopped. |
 | **Health details stay home** | The registry gets a condition and a place. A research site gets a study id and a question; the page blocks any request that contains the person's details, before the consent card. Country and city never reach a model. |
 | **You see every send** | A SHA-256 hash-chained log lists every request that left the browser, where it went and what kind of data it carried. Verify it or export it in the page. |
-| **Useful with no key** | Search and the four structured checks need no AI key. With a key (yours, on a provider you pick) the free-text criteria are checked too. |
+| **Works with no key** | Search and the four structured checks need no model at all. On the live site, free demo mode checks the free-text criteria too, through a relay with a daily allowance. With your own key, on a provider you pick, nothing passes through this site. |
 
 ## The two sites
 
@@ -72,9 +75,9 @@ node tools/serve.mjs
 Open http://127.0.0.1:8080/. The two host names differ on purpose, so the sites are
 separate origins. To check free-text criteria, open **AI model settings** in the
 assistant section and add a key for an OpenAI-compatible provider that allows browser
-calls (the default is hosted Otari with `alibaba/qwen3.8-flash`). Use a key with a low
-spending limit; on local host names the runtime also keeps it in a cookie. Afterwards
-delete the saved setup and close the tab.
+calls. Use a key with a low spending limit; on local host names the runtime also keeps
+it in a cookie. Afterwards delete the saved setup and close the tab. Free demo mode
+answers only the hosted pages, so a local copy needs a key.
 
 The committed files point at the hosted research site, so a local Winnow talks to that
 one. To pair it with the local research site instead, put the two local addresses back
@@ -83,7 +86,7 @@ with `git revert` of the hosting commit on a scratch branch.
 ## Tests
 
 ```shell
-cd site && node --test "tests/*.test.mjs"     # 33 tests
+cd site && node --test "tests/*.test.mjs"     # 42 tests
 cd desk && node --test "tests/*.test.mjs"     # 4 tests
 node $SKILL/scripts/build_network.mjs site/winnow_trial_desk.hocon --manifest site/agent-manifest.json --check
 node $SKILL/scripts/build_network.mjs desk/mistral_bay_desk.hocon --manifest desk/agent-manifest.json --check
@@ -168,7 +171,29 @@ works too (run `tools/mcp-server.mjs` separately for the MCP endpoint). Then:
 node tools/set-origins.mjs --site https://<winnow origin> --desk https://<desk origin>
 ```
 
-and rebuild both networks as the script prints. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+and rebuild both networks as the script prints.
+
+### Free demo mode
+
+`site/worker.js` also answers `POST /v1/chat/completions`, the router both manifests
+mark as `publisher_funded`. It adds the site's key and passes the call to the model
+provider (`site/server/relay.js`). To switch it on, add three **secrets** to the Winnow
+Worker in the Cloudflare dashboard. They are never in this repository:
+
+| Secret | Value |
+| --- | --- |
+| `WINNOW_LLM_BASE_URL` | The provider's OpenAI-compatible base URL, ending in `/v1` |
+| `WINNOW_LLM_API_KEY` | A key with a hard spending limit set at the provider |
+| `WINNOW_LLM_MODEL` | The model named in both `.hocon` files. The relay serves no other |
+
+Without them the relay answers "not switched on" and visitors use their own key. With
+them, it answers only this site's pages and its listed partner's, rebuilds each request
+from a short list of fields, sets its own `max_tokens`, logs and stores no request, and
+counts calls: 500 a day and 150 a minute per visitor, 2,000 a day for the site
+(`site/server/allowance-book.js`). Visitors are told apart by a one-day hash of their
+address, erased with the day.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for the design, [SECURITY.md](SECURITY.md) for the threat model, and
 [docs/SUBMISSION.md](docs/SUBMISSION.md) for the challenge checklist.
 
@@ -177,7 +202,9 @@ for the design, [SECURITY.md](SECURITY.md) for the threat model, and
 - Not medical advice and not an eligibility decision. Only a study team decides.
 - Voting lowers a model's error rate; it does not make it zero. Run `tools/eval-judge.mjs`
   on the model you use.
-- The person's details do go to the AI provider they choose.
+- The person's details do go to an AI model: straight to the provider they choose with
+  their own key, or through this site's relay in free demo mode. The relay stores
+  nothing, but it is a server this site runs.
 - Only recruiting studies on ClinicalTrials.gov. Registry records can be out of date.
 - `runtime/` is the agentify-website skill's copy of the nsDeploy browser runtime
   (Apache-2.0), unchanged. Its known limits are listed in that skill.

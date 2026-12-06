@@ -6,3 +6,4 @@ demo/
 .env.*
 _to_delete/
 .wrangler/
+.dev.vars

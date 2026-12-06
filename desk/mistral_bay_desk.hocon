@@ -11,8 +11,10 @@
         ]
     },
 
+    # The one model free demo mode runs. The relay on Winnow's origin pays for it and
+    # serves no other; a visitor who adds their own key picks their own.
     "llm_config": {
-        "model_name": "alibaba/qwen3.8-flash"
+        "model_name": "claude-haiku-5-5"
     },
 
     "max_steps": 8,

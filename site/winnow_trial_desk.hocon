@@ -17,11 +17,13 @@
         ]
     },
 
-    # The model used when the visitor picks none. It is a model on hosted Otari, the
-    # default router in agent-manifest.json. Both agents are narrow on purpose, so small
-    # open-weight models can run them.
+    # The model used when the visitor picks none. It is the one model free demo mode
+    # runs (the relay in server/relay.js serves no other) and the one the judge was
+    # measured on (docs/eval). A visitor who adds their own key picks their own provider
+    # and model in the settings panel. Both agents are narrow on purpose, so small models
+    # can run them.
     "llm_config": {
-        "model_name": "alibaba/qwen3.8-flash"
+        "model_name": "claude-haiku-5-5"
     },
 
     "max_steps": 10,

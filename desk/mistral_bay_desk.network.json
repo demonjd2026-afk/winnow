@@ -9,7 +9,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "alibaba/qwen3.8-flash"
+    "model_name": "claude-haiku-5-5"
   },
   "max_steps": 8,
   "commondefs": {

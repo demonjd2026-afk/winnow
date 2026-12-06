@@ -122,6 +122,20 @@ class Page {
   }
 
   /**
+   * True in free demo mode: the site pays, and model calls pass through its relay.
+   */
+  aiFunded() {
+    return this.engine?.publisherFundedLLM === true;
+  }
+
+  /**
+   * Names the route to the model, so a change of route asks for consent again.
+   */
+  aiRoute() {
+    return `${this.aiFunded() ? "relay" : "direct"}:${this.aiHost()}`;
+  }
+
+  /**
    * Build the voting judge from the published criterion_judge agent. Its instructions
    * come from the loaded network file, so the page and the public JSON cannot drift.
    */
@@ -263,8 +277,14 @@ class Page {
       return { ok: false, reason: "That study is being checked right now." };
     }
     let judge = this.makeJudge();
-    if (judge && Profile.facts(this.profile).length && !this.consents.model) {
-      const agreed = await Page.confirm({
+    if (judge && Profile.facts(this.profile).length && this.consents.model !== this.aiRoute()) {
+      const agreed = await Page.confirm(this.aiFunded() ? {
+        title: "Send your details through free demo mode?",
+        sentence: "To check the criteria, the details below and the study's criteria go through this site's relay to the AI model this site pays for. The relay adds the site's key and stores nothing. To send them straight from your browser to a provider you choose instead, add your own key in AI model settings first. Your country and city are not sent. You will not be asked again in this tab.",
+        details: Profile.facts(this.profile).map((fact) => [fact.id, fact.text]),
+        confirm: "Send and check",
+        decline: "Check without AI",
+      } : {
         title: "Send your details to your AI provider?",
         sentence: `To check the criteria, the details below and the study's criteria go to ${this.aiHost()}, the AI provider you chose, using your own key. Your country and city are not sent. You will not be asked again in this tab.`,
         details: Profile.facts(this.profile).map((fact) => [fact.id, fact.text]),
@@ -272,7 +292,7 @@ class Page {
         decline: "Check without AI",
       });
       if (agreed) {
-        this.consents.model = true;
+        this.consents.model = this.aiRoute();
       } else {
         judge = null;
       }
@@ -296,7 +316,7 @@ class Page {
       this.running.delete(id);
     }
     if (result.modelCalls) {
-      await this.ledger.record("model", this.aiHost(), `${result.modelCalls} small questions, each with your age, sex, conditions, medicines and history and one criterion of study ${id}. Not your country or city.`);
+      await this.ledger.record("model", this.aiFunded() ? `${this.aiHost()} (this site's free demo relay)` : this.aiHost(), `${result.modelCalls} small questions, each with your age, sex, conditions, medicines and history and one criterion of study ${id}. Not your country or city.`);
     }
     this.results.set(id, result);
     this.renderResults();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mistral Bay Research Unit (made-up demo site)</title>
   <meta name="description" content="A made-up clinical research site that publishes its own agent, so other agent sites can ask it whether a study is still enrolling.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com; frame-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://winnow-trials.jayanthdolai.workers.dev https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com; frame-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -154,7 +154,11 @@
       </div>
       <p class="assistant-note">
         <svg class="icon" aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>
-        Your messages and this page's data go to the LLM provider you choose in the settings below.
+        Your messages and this page's data go to the AI model.
+      </p>
+      <p class="assistant-note" id="demo-mode-note" hidden>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg>
+        <span><strong>Free demo mode, no key needed.</strong> Model calls pass through a relay on the Winnow demo site, which pays for them and stores nothing. For a direct line from your browser to a provider you choose, add your own key in AI model settings.</span>
       </p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">

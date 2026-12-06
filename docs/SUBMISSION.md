@@ -7,7 +7,9 @@ an automated script checks conformance before that.
 
 - [x] Deploy `site/` and `desk/` to two https origins; run `tools/set-origins.mjs`; rebuild both networks.
       Live at https://winnow-trials.jayanthdolai.workers.dev and https://mistral-bay-desk.jayanthdolai.workers.dev.
-- [ ] `check_partner.mjs` passes for both live URLs; run the official validation script when it is published.
+- [x] `check_partner.mjs` passes for both live URLs.
+- [ ] Run the official validation script when it is published.
+- [ ] Free demo mode: the three secrets set on the Winnow Worker, a hard spending limit on the key, and a check of the live chat with no key.
 - [ ] Manual pass with a real key: profile by chat, search, check a real study, the desk hop, the interest window, forget everything.
 - [ ] Run `tools/eval-judge.mjs --attacks` on a small open model and one stronger model; commit `docs/eval/*.md` and put the numbers in the description.
 - [ ] Open a pull request adding both sites to `docs/agentic_websites.md` in agentic-web.
@@ -25,8 +27,9 @@ situation, so people give up or hand their details to recruitment platforms, and
 run late for lack of participants. A plain website cannot solve this, because it takes
 reading. A model that reads medical fine print and guesses is not acceptable either.
 
-Winnow is an open agentic website that runs the check in the visitor's browser, on the
-visitor's own key:
+Winnow is an open agentic website that runs the check in the visitor's browser. It
+answers with no key, in a free demo mode with a daily allowance, or on the visitor's own
+key, in which case nothing passes through the site:
 
 - Plain code splits a study's criteria and checks age, sex, status and place.
 - Each free-text criterion is one small question to a narrow agent, `criterion_judge`,
@@ -42,12 +45,13 @@ visitor's own key:
   gets a study id and a question after a consent card; the page blocks any request that
   contains the visitor's details. Contact details are typed in the research site's own
   window and never reach an agent.
-- A hash-chained log shows every send. Search and structured checks work with no key.
+- A hash-chained log shows every send. Search and structured checks need no model.
 
 **Technological implementation.** Conforms to MVP Profile 0.3 with the reference runtime
 unchanged: public manifest and network, six site actions, a closed peer policy, a peer
 on a second origin with a shared read and a shared write, and a bridge that shares two
-public reads with every site. 37 unit tests, the official build and partner checks, and
+public reads with every site. A publisher-funded router with per-visitor and daily
+allowances, so judges can try it with no key. 46 unit tests, the official build and partner checks, and
 a browser test against the live registry. Strict CSP, zero third-party scripts.
 Measured on one model so far, every run published with its misses: 0 of 42 injections sent past the guard produced an unsupported answer; on 128 labelled cases the judge made three confident errors across four runs, each turned into a fix and a test case, and the latest run made none.
 

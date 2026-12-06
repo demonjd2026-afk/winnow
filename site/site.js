@@ -58,11 +58,17 @@ export class AssistantMount {
       App.page.attachEngine(booted.engine);
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
+      // In free demo mode the site pays through its relay, so no key is needed.
+      const funded = booted.engine.publisherFundedLLM === true;
+      const needsKey = !booted.engine.mockLLM && !funded
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
+      const demoNote = document.querySelector("#demo-mode-note");
+      if (demoNote) {
+        demoNote.hidden = !funded;
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }

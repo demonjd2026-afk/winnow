@@ -1,5 +1,7 @@
-// Cloudflare Workers settings for Winnow's origin: the static site plus the /mcp endpoint.
-// The name must match the Worker's name in the Cloudflare dashboard.
+// Cloudflare Workers settings for Winnow's origin: the static site, the /mcp endpoint and
+// free demo mode's relay. The name must match the Worker's name in the Cloudflare
+// dashboard. The relay reads three secrets set in that dashboard, never in this file:
+// WINNOW_LLM_BASE_URL, WINNOW_LLM_API_KEY and WINNOW_LLM_MODEL.
 {
   "name": "winnow-trials",
   "compatibility_date": "2026-06-01",
@@ -8,6 +10,10 @@
     "directory": ".",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/mcp", "/"]
-  }
+    "run_worker_first": ["/mcp", "/v1/*", "/"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ALLOWANCE", "class_name": "Allowance" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Allowance"] }]
 }

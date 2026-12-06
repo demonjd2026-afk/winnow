@@ -62,7 +62,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">The fine print of a clinical trial, checked against you, without you handing anyone your medical history.</h1>
-        <p class="lede">Winnow reads a study's criteria one at a time and compares each with what you choose to tell it. It runs in this browser tab. A trial site, a recruiter and this website's host never see your details.</p>
+        <p class="lede">Winnow reads a study's criteria one at a time and compares each with what you choose to tell it. It runs in this browser tab. A trial site and a recruiter never see your details.</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="#workspace">Check a study</a>
           <a class="btn btn-ghost btn-lg" href="#how">See how a check works</a>
@@ -178,7 +178,8 @@
         </div>
 
         <section id="assistant" class="tabpanel assistant" role="tabpanel" aria-labelledby="tab-assistant">
-          <p class="assistant-note">Say it in your own words. The assistant fills in the form, searches and runs checks with the same code as the buttons, and can ask a research site's own assistant whether it is still enrolling. Your messages and saved details go to the AI provider you choose below.</p>
+          <p class="assistant-note">Say it in your own words. The assistant fills in the form, searches and runs checks with the same code as the buttons, and can ask a research site's own assistant whether it is still enrolling. Your messages and saved details go to the AI model.</p>
+          <p class="assistant-note demo-mode" id="demo-mode-note" hidden><strong>Free demo mode, no key needed.</strong> Model calls pass through this site's relay, which adds the site's key and stores nothing. For a direct line from your browser to a provider you choose, add your own key in AI model settings.</p>
           <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
           <div id="agent-app">
             <div data-ns-slot="header"></div>
@@ -246,9 +247,10 @@
           <thead><tr><th scope="col">Goes to</th><th scope="col">Receives</th><th scope="col">Never receives</th></tr></thead>
           <tbody>
             <tr><th scope="row">The registry</th><td>One condition and a place</td><td>Age, medicines, history</td></tr>
-            <tr><th scope="row">Your AI provider</th><td>Age, sex, conditions, medicines, history and one criterion at a time</td><td>Country, city, your key anywhere else</td></tr>
+            <tr><th scope="row">The AI model</th><td>Age, sex, conditions, medicines, history and one criterion at a time</td><td>Country, city, your key anywhere else</td></tr>
             <tr><th scope="row">A research site</th><td>A study id and your question, after you approve a card</td><td>Anything about you. The page blocks it.</td></tr>
-            <tr><th scope="row">This website's host</th><td>Nothing. It serves files.</td><td>Everything</td></tr>
+            <tr><th scope="row">This website's host, with your own key</th><td>Nothing. It serves files.</td><td>Everything</td></tr>
+            <tr><th scope="row">This website's host, in free demo mode</th><td>What the AI model receives. A relay passes it on and stores nothing.</td><td>Country, city</td></tr>
           </tbody>
         </table>
       </div>
