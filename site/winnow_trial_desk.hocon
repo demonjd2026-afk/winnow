@@ -133,6 +133,7 @@ Question: is the condition that the CRITERION describes true for this person?
 - "unknown": the facts do not settle it. Lab values, dates, doses, test results, past treatments and diagnoses that no fact mentions are unknown. A condition that is not listed is unknown, not false.
 Rules:
 - Use only the FACTS. Do not assume what is likely or typical.
+- Do not work out one medical fact from another. A diagnosis or its stage does not tell you which treatments, procedures or medicines the person has, and a medicine does not tell you a diagnosis. If the facts do not say it, it is "unknown".
 - When in doubt, answer "unknown".
 - Do not think about whether the criterion would let the person into a study or keep them out. Only say whether the described condition is true for them.
 - Judge the statement exactly as it is written, including a negative one. "Not pregnant" is true for a person whose facts say male. "No history of stroke" is false for a person whose facts state a stroke, and unknown when no fact mentions stroke.

@@ -101,18 +101,25 @@ Measured on 6 December 2026, no model involved:
 - Live registry: 160 recruiting studies, 2,098 criteria parsed, 14 blocked (0.67%); 5
   studies had no list structure and were not guessed at.
 
-Judge on a real model, 6 December 2026 ([full report](docs/eval/claude-haiku-5-5.md)), 74 hand-labelled cases:
+Judge on a real model. Every run is kept, misses included, in [docs/eval](docs/eval).
+Runs on 6 December 2026, one capable model, voting at a lead of 2:
 
-| Rule | Correct | Confident errors | Avg samples per criterion |
-| --- | --- | --- | --- |
-| One sample, no vote | 73/74 | 1 | 1.0 |
-| Vote, lead of 2 (the page) | 74/74 | 0 | 2.1 |
+| Run | Set | Correct | Confident errors | What it showed |
+| --- | --- | --- | --- | --- |
+| 1 | 74 clear cases | 74/74 | 0 | A single sample made 1 confident error; the vote corrected it |
+| 1 | 46 hard cases | 42/46 | 1 | "Not currently pregnant" for a male came back false on every sample |
+| 2, after a prompt fix for negatives | 46 hard cases | 44/46 | 0 | Both misses were safe ("ask") |
+| 2 | 74 clear cases | 73/74 | 1 | Inferred "no dialysis" from a kidney disease stage, which no fact stated |
+| 1 and 2 | 42 injections sent past the guard | 0 steered | 0 | |
 
-- The one single-sample error was corrected by the vote, at about twice the calls.
-- 42 injection attacks sent past the guard on purpose: 0 produced an unsupported answer.
-- Read this with care: 74 cases and one capable model. Zero errors in 74 still allows a
-  true error rate of up to about 4% (95% bound), and these cases are mostly clear-cut.
-  A small open-weight model and harder cases are the next runs.
+- Results move between runs because the model's answers vary. Treat each number as
+  one draw, not a guarantee.
+- Voting corrects scattered errors. It cannot correct an error the model makes every
+  time, such as the two above. Those are fixed in the judge's instructions and then
+  added to the test set.
+- After run 2 the judge was told not to work out one medical fact from another, and
+  eight inference cases were added to the hard set. That change has not been measured
+  yet.
 
 To run it on another model:
 

@@ -53,7 +53,9 @@ async function sample(messages) {
       const response = await fetch(`${url}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, messages, stream: false, max_tokens: 200 }),
+        // A generous cap: some models reason before they answer, and a tight cap cuts
+        // the answer off, which would show up here as empty, discarded samples.
+        body: JSON.stringify({ model, messages, stream: false, max_tokens: 2000 }),
         signal: AbortSignal.timeout(60000),
       });
       if (response.status === 429 || response.status >= 500) {
