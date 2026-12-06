@@ -67,7 +67,7 @@ code { font: 700 .88em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
 .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 1.4rem/1 var(--display); font-stretch: 88%; letter-spacing: -.02em; }
 .wm-bg { fill: var(--primary); } .wm-fg { stroke: var(--primary-ink); }
 .mainnav { display: flex; gap: 4px; margin-right: auto; }
-.mainnav a { padding: 8px 12px; color: var(--muted); font-weight: 700; font-size: .94rem; text-decoration: none; border-radius: var(--r-control); }
+.mainnav a { white-space: nowrap; padding: 8px 12px; color: var(--muted); font-weight: 700; font-size: .94rem; text-decoration: none; border-radius: var(--r-control); }
 .mainnav a:hover { color: var(--ink); background: var(--raised); }
 .mainnav a[aria-current] { color: var(--primary); background: var(--primary-soft); }
 .masthead-tools { display: flex; align-items: center; gap: 8px; }
@@ -247,7 +247,11 @@ button.cell:hover { transform: scale(1.18); }
 #agent-app button { font-weight: 400; }
 .assistant-panels { display: grid; gap: 10px; }
 .assistant-panels > [data-ns-slot] { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.assistant-panels > [data-ns-slot="chat"] { min-height: 400px; }
+/* A fixed height, so a long conversation scrolls inside the chat and never pushes the
+   settings or the rest of the page out of reach. */
+.assistant-panels > [data-ns-slot="chat"] { height: clamp(400px, 62vh, 680px); }
+#agent-app .ns-chat { height: 100%; }
+#agent-app > [data-ns-slot="settings"] { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 
 /* ---- full-width bands ---- */
 .band { padding: clamp(40px, 7vh, 88px) var(--gutter); border-top: 1px solid var(--line); }
@@ -336,6 +340,11 @@ dialog.winnow-dialog[open], dialog.palette[open] { animation: rise .18s cubic-be
 
 /* ---- smaller screens ---- */
 .print-sheet { display: none; }
+@media (max-width: 1240px) {
+  .palette-open { min-width: 0; }
+  .palette-open span, .tool span { display: none; }
+  .masthead-in { gap: 16px; }
+}
 @media (max-width: 1360px) {
   .workspace { grid-template-columns: minmax(270px, 20rem) minmax(0, 1fr); }
   .pane-side { grid-column: 1 / -1; position: static; max-height: none; }

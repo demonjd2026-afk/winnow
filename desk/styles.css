@@ -30,5 +30,7 @@ footer { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; color: var(--mu
 #agent-app label { font-weight: 400; } #agent-app input, #agent-app select { margin-top: 0; }
 #agent-app button { padding: 8px 12px; font-weight: 400; }
 .assistant-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
-.assistant-panels > [data-ns-slot] { min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-height: 320px; }
+.assistant-panels > [data-ns-slot] { min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.assistant-panels > [data-ns-slot="chat"] { height: clamp(360px, 60vh, 620px); }
+#agent-app .ns-chat { height: 100%; }
 @media (max-width: 720px) { .assistant-panels { grid-template-columns: 1fr; } }

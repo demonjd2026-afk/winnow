@@ -710,17 +710,30 @@ class Page {
       for (const [label, value] of details) {
         list.append(h("dt", { text: label }), h("dd", { text: String(value) }));
       }
+      // The answer is taken from the button press itself. A dialog's "close" event can be
+      // delayed while the tab is in the background, which would leave the caller (and an
+      // assistant waiting on it) hanging. "close" still covers Escape.
+      let settled = false;
+      const finish = (agreed) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        if (dialog.open) {
+          dialog.close();
+        }
+        dialog.remove();
+        resolve(agreed);
+      };
       const dialog = h("dialog", { class: "winnow-dialog", "aria-labelledby": "winnow-dialog-title" },
         heading,
         h("p", { text: sentence }),
         details.length ? list : null,
         h("div", { class: "row" },
-          h("button", { type: "button", class: "primary", onclick: () => dialog.close("confirm") }, confirm),
-          h("button", { type: "button", class: "quiet", onclick: () => dialog.close("decline") }, decline)));
-      dialog.addEventListener("close", () => {
-        dialog.remove();
-        resolve(dialog.returnValue === "confirm");
-      });
+          h("button", { type: "button", class: "primary", onclick: () => finish(true) }, confirm),
+          h("button", { type: "button", class: "quiet", onclick: () => finish(false) }, decline)));
+      dialog.addEventListener("cancel", () => finish(false));
+      dialog.addEventListener("close", () => finish(false));
       document.body.append(dialog);
       dialog.showModal();
     });

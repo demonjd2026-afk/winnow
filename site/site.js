@@ -277,27 +277,37 @@ export class AssistantMount {
     }
     const confirmButton = document.createElement("button");
     confirmButton.textContent = content.confirm;
-    confirmButton.addEventListener("click", dialog.close.bind(dialog, "confirm"));
+    // The answer is taken from the button press itself: a dialog's "close" event can be
+    // delayed while the tab is in the background, which would leave the assistant waiting.
+    confirmButton.addEventListener("click", AssistantMount.finishDialog.bind(null, dialog, resolve, true));
     const declineButton = document.createElement("button");
     declineButton.className = "assistant-decline";
     declineButton.textContent = content.decline;
-    declineButton.addEventListener("click", dialog.close.bind(dialog, "decline"));
-    // Escape also closes the dialog, without "confirm".
-    dialog.addEventListener("close", AssistantMount.finishDialog.bind(null, dialog, resolve));
+    declineButton.addEventListener("click", AssistantMount.finishDialog.bind(null, dialog, resolve, false));
+    // Escape also closes the dialog, without confirming.
+    dialog.addEventListener("cancel", AssistantMount.finishDialog.bind(null, dialog, resolve, false));
+    dialog.addEventListener("close", AssistantMount.finishDialog.bind(null, dialog, resolve, false));
     dialog.append(exact, confirmButton, declineButton);
     document.body.append(dialog);
     dialog.showModal();
   }
 
   /**
-   * Remove the closed dialog and report the visitor's choice.
+   * Close and remove the dialog and report the visitor's choice, once.
    *
-   * :param dialog: The dialog that just closed.
+   * :param dialog: The dialog.
    * :param resolve: Receives true when the visitor pressed the confirm button.
+   * :param agreed: The choice this call reports.
    */
-  static finishDialog(dialog, resolve) {
+  static finishDialog(dialog, resolve, agreed) {
+    if (!dialog.isConnected) {
+      return;
+    }
+    if (dialog.open) {
+      dialog.close();
+    }
     dialog.remove();
-    resolve(dialog.returnValue === "confirm");
+    resolve(agreed === true);
   }
 
   /**
