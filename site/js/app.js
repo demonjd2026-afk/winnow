@@ -61,7 +61,7 @@ class Page {
 
   static VOTE_LEAD = 2;
 
-  static MAX_SAMPLES = 6;
+  static MAX_SAMPLES = 8;
 
   static CALLS_PER_STUDY = 160;
 
@@ -157,7 +157,7 @@ class Page {
       studies: studies,
       limits: {
         aiCallsPerStudy: Page.CALLS_PER_STUDY,
-        votesNeededToLead: Page.VOTE_LEAD,
+        votesNeededToLead: `${Page.VOTE_LEAD} for "not stated", ${Page.VOTE_LEAD + 1} for a yes or a no`,
         note: "Only recruiting studies on ClinicalTrials.gov. No eligibility decisions, no medical advice.",
       },
     };

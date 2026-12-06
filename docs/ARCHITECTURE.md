@@ -20,7 +20,8 @@ registry text ──► Guard.clean ──► Criteria.parse ──► [I1..In, 
                  steering text? ────────┴──► "ask", never sent to a model
 profile ──► Profile.facts  (age, sex, conditions, medicines, history; no place)
 for each criterion, 3 at a time:
-    Judge.decide: sample k, tally, sample more until a lead of 2 or the cap of 6
+    Judge.decide: sample 2, tally, sample more until "unknown" leads by 2,
+                  a true/false leads by 3, or the cap of 8 is reached
         each sample: fenced CRITERION + fenced FACTS ──► criterion_judge prompt
         parseVote: strict JSON, 3 keys, enum answer, cited fact exists,
                    quoted words found in that fact          (else: red flag, discard)
@@ -46,8 +47,14 @@ TrialGPT (Jin et al., Nature Communications 2024) established criterion-level ma
 with a model. Winnow differs in three ways: it aggregates in code, not with a model; it
 biases to "unknown"; and it runs in the patient's browser on the patient's key.
 
-Cost: with k = 2, an easy criterion takes 2 calls. A 20-criterion study takes about 40
-to 60 short calls, each a few hundred tokens. The cap is 160 calls per study.
+The bar is uneven on purpose. "Unknown" wins at a lead of 2; a "true" or "false" needs
+a lead of 3. Evaluation showed why: when a model infers something the facts do not say
+(no dialysis, from a kidney disease stage), it tends to repeat the inference, so two
+matching samples were not independent evidence. A wrong claim costs the visitor more
+than one extra question, so claims pay for one more sample.
+
+Cost: a criterion the facts do not settle takes 2 calls, a settled one 3. A 20-criterion
+study takes about 45 to 70 short calls. The cap is 160 calls per study.
 
 ## The agent network
 

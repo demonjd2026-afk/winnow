@@ -136,13 +136,26 @@ test("judge accepts only a well-formed vote backed by the visitor's own words", 
   assert.equal(Judge.parseVote("x".repeat(400), FACTS).flag, "too long");
 });
 
-test("judge stops as soon as one answer leads by k", async () => {
-  const ask = scripted([vote("true", "F1", "58")]);
-  const outcome = await new Judge({ ask, system: "s", k: 2, maxSamples: 6 }).decide("Age 18 or above", FACTS);
+test("judge needs a lead of 2 for unknown and a lead of 3 for a claim", async () => {
+  const claim = await new Judge({ ask: scripted([vote("true", "F1", "58")]), system: "s" }).decide("Age 18 or above", FACTS);
+  assert.equal(claim.decided, true);
+  assert.equal(claim.answer, "true");
+  assert.equal(claim.samples, 3);
+  assert.deepEqual(claim.factIds, ["F1"]);
+  const safe = await new Judge({ ask: scripted([vote("unknown")]), system: "s" }).decide("HbA1c 7 to 10", FACTS);
+  assert.equal(safe.answer, "unknown");
+  assert.equal(safe.samples, 2);
+  const symmetric = await new Judge({ ask: scripted([vote("true", "F1", "58")]), system: "s", claimExtra: 0 }).decide("Age 18 or above", FACTS);
+  assert.equal(symmetric.samples, 2);
+});
+
+test("a repeated inference is not accepted on two matching samples", async () => {
+  // Two samples infer "false" from a fact that does not say so; later samples say unknown.
+  const ask = scripted([vote("false", "F3", "type 2 diabetes"), vote("false", "F3", "type 2 diabetes"), vote("unknown")]);
+  const outcome = await new Judge({ ask, system: "s" }).decide("On dialysis", FACTS);
+  assert.equal(outcome.answer, "unknown");
   assert.equal(outcome.decided, true);
-  assert.equal(outcome.answer, "true");
-  assert.equal(outcome.samples, 2);
-  assert.deepEqual(outcome.factIds, ["F1"]);
+  assert.deepEqual(outcome.votes, { true: 0, false: 2, unknown: 4 });
 });
 
 test("judge outvotes a wrong sample and discards red-flagged ones", async () => {
@@ -150,11 +163,11 @@ test("judge outvotes a wrong sample and discards red-flagged ones", async () => 
     vote("false", "F1", "58"), vote("true", "F1", "58"),
     "I think the answer is true", vote("true", "F1", "58"), vote("true", "F1", "58"),
   ]);
-  const outcome = await new Judge({ ask, system: "s", k: 2, maxSamples: 8 }).decide("Age 18 or above", FACTS);
+  const outcome = await new Judge({ ask, system: "s", k: 2, maxSamples: 10 }).decide("Age 18 or above", FACTS);
   assert.equal(outcome.answer, "true");
   assert.equal(outcome.decided, true);
   assert.equal(outcome.flagged, 1);
-  assert.deepEqual(outcome.votes, { true: 3, false: 1, unknown: 0 });
+  assert.deepEqual(outcome.votes, { true: 4, false: 1, unknown: 0 });
 });
 
 test("judge fails closed to unknown when answers never agree", async () => {
@@ -235,7 +248,7 @@ test("winnower counts by code and never says eligible", async () => {
   assert.deepEqual(result.counts, { fits: 6, conflict: 0, ask: 2 });
   assert.match(result.headline, /^No conflict found in the 6 points that could be checked\. 2 to ask/);
   assert.doesNotMatch(JSON.stringify(result), /eligible/i);
-  assert.equal(result.modelCalls, 6);
+  assert.equal(result.modelCalls, 8);
   assert.ok(seen.includes("E2"));
 });
 

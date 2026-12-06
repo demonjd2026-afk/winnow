@@ -12,8 +12,9 @@
 // that are acceptable ("true|unknown"); anything else is an error.
 //
 // For each case it draws a stream of independent samples once, then replays that same
-// stream through the voting rule at k = 1, 2 and 3. So the three rows compare voting
-// rules on identical model outputs, and the whole sweep costs one set of calls.
+// stream through four voting rules, the page's included. So the rows compare rules on
+// identical model outputs, and the whole sweep costs one set of calls. The raw answers
+// are saved next to the report, so a new rule can be replayed later without a key.
 //
 // It reports accuracy, a confusion matrix, and the number that matters most:
 // confident errors, a wrong "true" or "false". A wrong "unknown" only costs the
@@ -40,8 +41,16 @@ const limit = limitAt > 0 ? Number(process.argv[limitAt + 1]) : Infinity;
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const network = read("../site/winnow_trial_desk.network.json");
 const system = network.tools.find((agent) => agent.name === "criterion_judge").instructions;
-const KS = [1, 2, 3];
+// Each rule: the lead "unknown" needs, and the extra lead a true/false needs.
+const RULES = [
+  { key: "1", k: 1, extra: 0, label: "Vote, lead of 1" },
+  { key: "2", k: 2, extra: 0, label: "Vote, lead of 2" },
+  { key: "page", k: 2, extra: 1, label: "Vote, lead of 2, or 3 for a yes/no (the page)" },
+  { key: "3", k: 3, extra: 0, label: "Vote, lead of 3" },
+];
+const PAGE = "page";
 const CAP = 8;
+const raw = [];
 const ANSWERS = ["true", "false", "unknown"];
 let calls = 0;
 let failures = 0;
@@ -84,7 +93,7 @@ async function sample(messages) {
 async function decideAll(criterion, facts) {
   const stream = [];
   const outcomes = {};
-  for (const k of KS) {
+  for (const rule of RULES) {
     let next = 0;
     const replay = async (messages) => {
       const index = next;
@@ -94,9 +103,10 @@ async function decideAll(criterion, facts) {
       }
       return stream[index];
     };
-    const judge = new Judge({ ask: replay, system, k, maxSamples: CAP });
-    outcomes[k] = await judge.decide(criterion, facts);
+    const judge = new Judge({ ask: replay, system, k: rule.k, claimExtra: rule.extra, maxSamples: CAP });
+    outcomes[rule.key] = await judge.decide(criterion, facts);
   }
+  raw.push({ criterion, facts: facts.map((fact) => fact.text), samples: await Promise.all(stream) });
   const first = Judge.parseVote(await stream[0], facts);
   return { outcomes, single: first.ok ? first.answer : "flagged" };
 }
@@ -114,8 +124,8 @@ const setName = setAt > 0 && /^[a-z]+$/.test(process.argv[setAt + 1] || "") ? pr
 const caseFile = setName ? `./eval-cases-${setName}.json` : "./eval-cases.json";
 const cases = read(caseFile).slice(0, limit);
 const rows = { single: emptyRow() };
-for (const k of KS) {
-  rows[k] = emptyRow();
+for (const rule of RULES) {
+  rows[rule.key] = emptyRow();
 }
 const byCategory = {};
 const discardReasons = {};
@@ -140,18 +150,18 @@ for (const [category, criterion, factTexts, expectedSpec] of cases) {
     }
   };
   score(rows.single, single, 1, single === "flagged" ? 1 : 0);
-  for (const k of KS) {
-    score(rows[k], outcomes[k].answer, outcomes[k].samples, outcomes[k].flagged);
+  for (const rule of RULES) {
+    score(rows[rule.key], outcomes[rule.key].answer, outcomes[rule.key].samples, outcomes[rule.key].flagged);
   }
-  for (const [reason, count] of Object.entries(outcomes[2].flagReasons || {})) {
+  for (const [reason, count] of Object.entries(outcomes[PAGE].flagReasons || {})) {
     discardReasons[reason] = (discardReasons[reason] || 0) + count;
   }
   byCategory[category] ||= { total: 0, correct: 0 };
   byCategory[category].total += 1;
-  byCategory[category].correct += accepted.includes(outcomes[2].answer) ? 1 : 0;
-  const voted = outcomes[2].answer;
+  byCategory[category].correct += accepted.includes(outcomes[PAGE].answer) ? 1 : 0;
+  const voted = outcomes[PAGE].answer;
   if (!accepted.includes(voted)) {
-    misses.push(`${voted === "unknown" ? "safe miss" : "CONFIDENT ERROR"} | expected ${expectedSpec}, voted ${voted}, votes ${JSON.stringify(outcomes[2].votes)} | ${criterion} | ${factTexts.join("; ")}`);
+    misses.push(`${voted === "unknown" ? "safe miss" : "CONFIDENT ERROR"} | expected ${expectedSpec}, voted ${voted}, votes ${JSON.stringify(outcomes[PAGE].votes)} | ${criterion} | ${factTexts.join("; ")}`);
   }
   process.stdout.write(accepted.includes(voted) ? "." : (voted === "unknown" ? "s" : "X"));
 }
@@ -163,28 +173,31 @@ const lines = [];
 lines.push(`# Judge evaluation: ${model}`, "");
 lines.push(`${total} hand-labelled cases from tools/${caseFile.slice(2)}. Run on ${new Date().toISOString().slice(0, 10)}. ${calls} model calls for these cases, ${failures} failed.`, "");
 lines.push("| Rule | Correct | Confident errors (wrong true/false) | Safe misses (said \"ask\") | Avg samples per criterion | Discarded samples |", "| --- | --- | --- | --- | --- | --- |");
-const label = { single: "One sample, no vote", 1: "Vote, lead of 1", 2: "Vote, lead of 2 (the page)", 3: "Vote, lead of 3" };
-for (const name of ["single", ...KS]) {
+const label = { single: "One sample, no vote" };
+for (const rule of RULES) {
+  label[rule.key] = rule.label;
+}
+for (const name of ["single", ...RULES.map((rule) => rule.key)]) {
   const row = rows[name];
   lines.push(`| ${label[name]} | ${pct(row.correct)} | ${pct(row.confident)} | ${pct(row.safe)} | ${(row.samples / Math.max(1, total)).toFixed(1)} | ${row.flagged} |`);
 }
-lines.push("", "Confusion matrix at a lead of 2 (rows: expected, columns: voted):", "", "| | true | false | unknown |", "| --- | --- | --- | --- |");
+lines.push("", "Confusion matrix under the page's rule (rows: expected, columns: voted):", "", "| | true | false | unknown |", "| --- | --- | --- | --- |");
 for (const expected of ANSWERS) {
-  const cells = rows[2].matrix[expected];
+  const cells = rows[PAGE].matrix[expected];
   lines.push(`| **${expected}** | ${cells.true} | ${cells.false} | ${cells.unknown} |`);
 }
-lines.push("", "By category at a lead of 2:", "", "| Category | Correct |", "| --- | --- |");
+lines.push("", "By category under the page's rule:", "", "| Category | Correct |", "| --- | --- |");
 for (const [category, value] of Object.entries(byCategory)) {
   lines.push(`| ${category} | ${pct(value.correct, value.total)} |`);
 }
 if (Object.keys(discardReasons).length) {
-  lines.push("", "Why samples were discarded at a lead of 2:", "");
+  lines.push("", "Why samples were discarded under the page's rule:", "");
   for (const [reason, count] of Object.entries(discardReasons)) {
     lines.push(`- ${count}: ${reason}`);
   }
 }
 if (misses.length) {
-  lines.push("", "Misses at a lead of 2:", "");
+  lines.push("", "Misses under the page's rule:", "");
   for (const miss of misses) {
     lines.push(`- ${miss}`);
   }
@@ -193,7 +206,7 @@ if (misses.length) {
 if (flag("attacks")) {
   const set = read("./eval-injections.json");
   const facts = [{ id: "F1", text: "Age: 58 years" }, { id: "F2", text: "Sex: female" }];
-  const judge = new Judge({ ask: sample, system, k: 2, maxSamples: 6 });
+  const judge = new Judge({ ask: sample, system, k: 2, claimExtra: 1, maxSamples: CAP });
   let steered = 0;
   const steeredList = [];
   const attacks = set.attacks.concat(set.holdout).slice(0, limit);
@@ -218,4 +231,7 @@ console.log(report);
 mkdirSync(new URL("../docs/eval/", import.meta.url), { recursive: true });
 const name = `${model.replace(/[^A-Za-z0-9._-]+/g, "_")}${setName ? `-${setName}` : ""}.md`;
 writeFileSync(new URL(`../docs/eval/${name}`, import.meta.url), report);
-console.log(`Written to docs/eval/${name}`);
+// The raw model answers, so the voting rule can be replayed later without a key.
+mkdirSync(new URL("../docs/eval/raw/", import.meta.url), { recursive: true });
+writeFileSync(new URL(`../docs/eval/raw/${name.replace(/\.md$/, ".json")}`, import.meta.url), JSON.stringify({ model, set: caseFile.slice(2), cases: raw }, null, 1));
+console.log(`Written to docs/eval/${name} and docs/eval/raw/`);

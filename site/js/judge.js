@@ -6,6 +6,8 @@
 //      nothing else. It does not know which trial, or whether the criterion includes
 //      or excludes. Code applies that polarity afterwards.
 //   2. First-to-ahead-by-k voting: samples are drawn until one answer leads by k.
+//      Here the bar is uneven: "unknown" wins at a lead of k, a "true" or "false"
+//      needs k + 1, because a wrong claim costs more than a question.
 //   3. Red-flagging: a malformed or unsupported answer is thrown away, never repaired.
 // Two additions for this domain: an answer of true/false must quote the visitor's own
 // stated fact word for word (checked by code), and no winner within the sample cap
@@ -28,17 +30,29 @@ export class Judge {
   /**
    * :param ask: async (messages, signal) => string. One independent model sample.
    * :param system: The criterion_judge agent's published instructions.
-   * :param k: Lead needed to win (MAKER's k). 2 by default.
+   * :param k: Lead "unknown" needs to win (MAKER's k). 2 by default.
+   * :param claimExtra: Extra lead a "true" or "false" needs on top of k. 1 by default,
+   *   so a claim about the person needs more agreement than the safe answer. Testing
+   *   showed why: a model that infers something the facts do not say tends to repeat
+   *   it, and two matching samples were not enough to catch that.
    * :param maxSamples: Hard cap on samples per criterion, flagged ones included.
    */
-  constructor({ ask, system, k = 2, maxSamples = 6 }) {
+  constructor({ ask, system, k = 2, claimExtra = 1, maxSamples = 8 }) {
     if (typeof ask !== "function") {
       throw new Error("Judge needs an ask function.");
     }
     this.ask = ask;
     this.system = String(system || "");
     this.k = Math.max(1, Math.min(4, Math.trunc(k)));
-    this.maxSamples = Math.max(this.k, Math.min(12, Math.trunc(maxSamples)));
+    this.claimExtra = Math.max(0, Math.min(2, Math.trunc(claimExtra)));
+    this.maxSamples = Math.max(this.k + this.claimExtra, Math.min(12, Math.trunc(maxSamples)));
+  }
+
+  /**
+   * The lead an answer needs to win.
+   */
+  threshold(answer) {
+    return answer === "unknown" ? this.k : this.k + this.claimExtra;
   }
 
   /**
@@ -138,7 +152,8 @@ export class Judge {
    * :return: {leader, lead}.
    */
   static lead(votes) {
-    const ranked = Judge.ANSWERS.slice().sort((a, b) => votes[b] - votes[a]);
+    // On a tie, "unknown" is treated as the leader: the safe answer goes first.
+    const ranked = ["unknown", "true", "false"].sort((a, b) => votes[b] - votes[a]);
     return { leader: ranked[0], lead: votes[ranked[0]] - votes[ranked[1]] };
   }
 
@@ -182,9 +197,11 @@ export class Judge {
       }
     };
     while (samples < this.maxSamples) {
-      const { lead } = Judge.lead(votes);
+      const before = Judge.lead(votes);
+      const cast = votes.true + votes.false + votes.unknown;
       // Draw exactly as many samples as the leader still needs, in parallel.
-      const want = Math.min(Math.max(1, this.k - lead), this.maxSamples - samples);
+      const need = cast ? this.threshold(before.leader) - before.lead : this.k;
+      const want = Math.min(Math.max(1, need), this.maxSamples - samples);
       samples += want;
       const batch = [];
       for (let index = 0; index < want; index += 1) {
@@ -197,7 +214,7 @@ export class Judge {
         break;
       }
       const now = Judge.lead(votes);
-      if (now.lead >= this.k) {
+      if (now.lead >= this.threshold(now.leader)) {
         return {
           answer: now.leader,
           decided: true,

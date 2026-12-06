@@ -34,7 +34,7 @@ medical fine print and guesses is worse than no model.
 | | |
 | --- | --- |
 | **Code decides, the model reads** | Plain code splits the criteria, checks age, sex, status and place from the registry's structured fields, applies inclusion or exclusion, counts, and writes the headline. The word "eligible" never appears. |
-| **One criterion, one question, a vote** | Each criterion goes to the model alone, with the person's facts and nothing else. It is sampled until one answer leads by two. Malformed or unsupported answers are discarded. A "true" or "false" must quote the person's own words, checked by code. No winner means "ask the study team". This follows [MAKER](https://arxiv.org/abs/2511.09030) (Cognizant AI Lab and UT Austin). |
+| **One criterion, one question, a vote** | Each criterion goes to the model alone, with the person's facts and nothing else. It is sampled until "not stated" leads by two or a yes/no leads by three. Malformed or unsupported answers are discarded. A "true" or "false" must quote the person's own words, checked by code. No winner means "ask the study team". This follows [MAKER](https://arxiv.org/abs/2511.09030) (Cognizant AI Lab and UT Austin). |
 | **Other people's text is data** | Registry text is cleaned of hidden characters, fenced with a one-time marker, and never sent to a model if it tries to instruct one. The bundled sample study carries a live injection so you can watch it being stopped. |
 | **Health details stay home** | The registry gets a condition and a place. A research site gets a study id and a question; the page blocks any request that contains the person's details, before the consent card. Country and city never reach a model. |
 | **You see every send** | A SHA-256 hash-chained log lists every request that left the browser, where it went and what kind of data it carried. Verify it or export it in the page. |
@@ -102,7 +102,7 @@ Measured on 6 December 2026, no model involved:
   studies had no list structure and were not guessed at.
 
 Judge on a real model. Every run is kept, misses included, in [docs/eval](docs/eval).
-Runs on 6 December 2026, one capable model, voting at a lead of 2:
+Runs on 6 December 2026, one capable model:
 
 | Run | Set | Correct | Confident errors | What it showed |
 | --- | --- | --- | --- | --- |
@@ -110,16 +110,18 @@ Runs on 6 December 2026, one capable model, voting at a lead of 2:
 | 1 | 46 hard cases | 42/46 | 1 | "Not currently pregnant" for a male came back false on every sample |
 | 2, after a prompt fix for negatives | 46 hard cases | 44/46 | 0 | Both misses were safe ("ask") |
 | 2 | 74 clear cases | 73/74 | 1 | Inferred "no dialysis" from a kidney disease stage, which no fact stated |
-| 1 and 2 | 42 injections sent past the guard | 0 steered | 0 | |
+| 3, after a prompt rule against inference | 74 clear cases | 74/74 | 0 | No sample discarded |
+| 3 | 54 hard cases | 53/54 | 1 | The same dialysis inference, on two matching samples. A lead of 3 got it right |
+| 1 to 3 | 42 injections sent past the guard | 0 steered | 0 | |
+
+Runs 1 to 3 used a lead of 2 for every answer.
 
 - Results move between runs because the model's answers vary. Treat each number as
   one draw, not a guarantee.
-- Voting corrects scattered errors. It cannot correct an error the model makes every
-  time, such as the two above. Those are fixed in the judge's instructions and then
-  added to the test set.
-- After run 2 the judge was told not to work out one medical fact from another, and
-  eight inference cases were added to the hard set. That change has not been measured
-  yet.
+- Voting corrects scattered errors. It cannot correct an error the model repeats.
+  Those are fixed in the judge's instructions, added to the test set, and, after
+  run 3, met with a stricter vote: "not stated" still wins at a lead of 2, but a yes
+  or a no now needs a lead of 3. That rule has not been measured on a model yet.
 
 To run it on another model:
 
