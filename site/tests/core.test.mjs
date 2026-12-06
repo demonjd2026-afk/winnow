@@ -126,6 +126,11 @@ test("judge accepts only a well-formed vote backed by the visitor's own words", 
   assert.deepEqual(Judge.parseVote(JSON.stringify({ answer: "true", fact: ["F1", "F2"], words: ["58", "female"] }), FACTS).factIds, ["F1", "F2"]);
   assert.equal(Judge.parseVote(JSON.stringify({ answer: "true", fact: "F1,F2", words: ["58", "male patient"] }), FACTS).flag, "quoted words are not in the cited fact");
   assert.equal(Judge.parseVote(vote("true", "F1,F2,F3,F1", "58"), FACTS).flag, "no stated fact cited");
+  // Joined quotes from two facts, as a real model wrote them.
+  assert.equal(Judge.parseVote(vote("true", "F1,F2", "female, 58 years"), FACTS).ok, true);
+  assert.equal(Judge.parseVote(vote("true", "F1,F2", "Sex: female; Age: 58 years"), FACTS).ok, true);
+  assert.equal(Judge.parseVote(vote("true", "F1,F2", "female, 30 years"), FACTS).flag, "quoted words are not in the cited fact");
+  assert.equal(Judge.parseVote(vote("true", "F2", "female and pregnant"), FACTS).flag, "quoted words are not in the cited fact");
   assert.deepEqual(Judge.parseVote("```json\n" + vote("unknown") + "\n```", FACTS), { ok: true, answer: "unknown", factId: null, factIds: [] });
   assert.equal(Judge.parseVote(vote("true"), FACTS).flag, "no stated fact cited");
   assert.equal(Judge.parseVote(vote("true", "F9", "58"), FACTS).flag, "no stated fact cited");

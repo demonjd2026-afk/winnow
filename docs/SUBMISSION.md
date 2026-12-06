@@ -46,9 +46,9 @@ visitor's own key:
 **Technological implementation.** Conforms to MVP Profile 0.3 with the reference runtime
 unchanged: public manifest and network, six site actions, a closed peer policy, a peer
 on a second origin with a shared read and a shared write, and a bridge that shares two
-public reads with every site. 36 unit tests, the official build and partner checks, and
+public reads with every site. 37 unit tests, the official build and partner checks, and
 a browser test against the live registry. Strict CSP, zero third-party scripts.
-[Add: eval numbers per model.]
+Measured on one model so far, every run published with its misses: 0 of 42 injections sent past the guard produced an unsupported answer; on 128 labelled cases the judge made three confident errors across four runs, each turned into a fix and a test case, and the latest run made none.
 
 **Design.** A three-pane workspace across the full page: your details, the studies, and
 the assistant with the disclosure log. Light and dark themes, an action palette

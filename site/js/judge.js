@@ -134,11 +134,21 @@ export class Judge {
       }
       cited.push(fact);
     }
-    // Every quoted piece must be found, word for word, in one of the cited facts.
+    // Every quoted piece must be found, word for word, in one of the cited facts. A
+    // model citing two facts often joins its quotes ("female, 30 years"), so a quote
+    // that is not found whole is split at commas, semicolons and "and", and then every
+    // piece must be found.
+    const found = (text) => {
+      const words = Guard.loose(text);
+      return words.length >= 2 && cited.some((fact) => Guard.loose(fact.text).includes(words));
+    };
     const quotes = Array.isArray(parsed.words) ? parsed.words : [parsed.words];
     for (const quote of quotes) {
-      const words = Guard.loose(typeof quote === "string" ? quote : "");
-      if (words.length < 2 || !cited.some((fact) => Guard.loose(fact.text).includes(words))) {
+      if (typeof quote !== "string") {
+        return { ok: false, flag: "quoted words are not in the cited fact" };
+      }
+      const pieces = quote.split(/\s*(?:[;,]|\band\b)\s*/i).filter((piece) => piece.trim());
+      if (!found(quote) && !(pieces.length > 1 && pieces.every(found))) {
         return { ok: false, flag: "quoted words are not in the cited fact" };
       }
     }

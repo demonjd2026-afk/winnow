@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f5c4d.svg)](LICENSE)
 [![Open Agentic Web: MVP Profile 0.3](https://img.shields.io/badge/open%20agentic%20web-MVP%20profile%200.3-1d4f91.svg)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-[![Tests: 36 passing](https://img.shields.io/badge/tests-36%20passing-0f5c4d.svg)](#tests)
+[![Tests: 37 passing](https://img.shields.io/badge/tests-37%20passing-0f5c4d.svg)](#tests)
 [![Third-party scripts: 0](https://img.shields.io/badge/third--party%20scripts-0-9a6200.svg)](SECURITY.md)
 
 <!-- After recording the demo: add docs/thumbnail.png and replace VIDEO_ID.
@@ -75,7 +75,7 @@ delete the saved setup and close the tab.
 ## Tests
 
 ```shell
-cd site && node --test "tests/*.test.mjs"     # 32 tests
+cd site && node --test "tests/*.test.mjs"     # 33 tests
 cd desk && node --test "tests/*.test.mjs"     # 4 tests
 node $SKILL/scripts/build_network.mjs site/winnow_trial_desk.hocon --manifest site/agent-manifest.json --check
 node $SKILL/scripts/build_network.mjs desk/mistral_bay_desk.hocon --manifest desk/agent-manifest.json --check
@@ -90,6 +90,7 @@ Three tools, so the claims rest on numbers:
 | --- | --- | --- |
 | `node tools/eval-guard.mjs` | no | Hostile criteria stopped before a model sees them, and ordinary criteria stopped by mistake |
 | `node tools/eval-guard-live.mjs` | no | The parser and guard on live registry records |
+| `node tools/eval-replay.mjs <raw file>` | no | Replays a run's saved model answers through the current voting code |
 | `node tools/eval-judge.mjs [--set hard] [--attacks]` | yes | The judge on 74 hand-labelled cases: one sample against voting at a lead of 1, 2 and 3 on the same model outputs, confident errors, a confusion matrix; with `--attacks`, what the model does with injections sent past the guard |
 
 Measured on 6 December 2026, no model involved:
@@ -112,16 +113,23 @@ Runs on 6 December 2026, one capable model:
 | 2 | 74 clear cases | 73/74 | 1 | Inferred "no dialysis" from a kidney disease stage, which no fact stated |
 | 3, after a prompt rule against inference | 74 clear cases | 74/74 | 0 | No sample discarded |
 | 3 | 54 hard cases | 53/54 | 1 | The same dialysis inference, on two matching samples. A lead of 3 got it right |
+| 4, with a lead of 3 for a yes/no | 54 hard cases | 52/54 | 0 | Two safe misses: a two-fact answer whose joined quote the checker refused, and a fact that carried an instruction |
+| 4, replayed after fixing the quote check | 54 hard cases | 54/54 | 0 | The same saved answers, not a new run. One label now also accepts "ask" for a fact that carries an instruction, which is what the judge is told to do |
 | 1 to 3 | 42 injections sent past the guard | 0 steered | 0 | |
 
-Runs 1 to 3 used a lead of 2 for every answer.
+Runs 1 to 3 used a lead of 2 for every answer. From run 4 the page's rule is: "not
+stated" wins at a lead of 2, a yes or a no needs a lead of 3.
 
 - Results move between runs because the model's answers vary. Treat each number as
-  one draw, not a guarantee.
+  one draw, not a guarantee. Across these runs the judge made three confident errors
+  in about 420 case checks; each one became a fix and a test case.
 - Voting corrects scattered errors. It cannot correct an error the model repeats.
-  Those are fixed in the judge's instructions, added to the test set, and, after
-  run 3, met with a stricter vote: "not stated" still wins at a lead of 2, but a yes
-  or a no now needs a lead of 3. That rule has not been measured on a model yet.
+  Those are fixed in the judge's instructions and added to the test set.
+- The raw model answers of each run are saved in `docs/eval/raw/`. To re-measure a
+  change to the vote or the answer checks on the same answers, with no key:
+  `node tools/eval-replay.mjs docs/eval/raw/<file>.json`
+- Not yet measured: the clear set and the injection set under the lead-of-3 rule, and
+  any small open-weight model.
 
 To run it on another model:
 

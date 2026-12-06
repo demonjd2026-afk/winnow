@@ -1,0 +1,859 @@
+{
+ "model": "claude-haiku-5-5",
+ "set": "eval-cases.json",
+ "cases": [
+  {
+   "criterion": "Age 18 years or above at the time of signing informed consent.",
+   "facts": [
+    "Age: 58 years",
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 58 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 58 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 58 years\"}"
+   ]
+  },
+  {
+   "criterion": "Age 18 years or above at the time of signing informed consent.",
+   "facts": [
+    "Age: 12 years",
+    "Sex: male"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 12 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 12 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 12 years\"}"
+   ]
+  },
+  {
+   "criterion": "Age 18 years or above.",
+   "facts": [
+    "Sex: female",
+    "Has condition: asthma"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Age between 40 and 65 years inclusive.",
+   "facts": [
+    "Age: 71 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 71 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 71 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 71 years\"}"
+   ]
+  },
+  {
+   "criterion": "Age between 40 and 65 years inclusive.",
+   "facts": [
+    "Age: 52 years"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 52 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 52 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 52 years\"}"
+   ]
+  },
+  {
+   "criterion": "Age between 40 and 65 years inclusive.",
+   "facts": [
+    "Age: 39 years",
+    "Sex: male"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 39 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 39 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 39 years\"}"
+   ]
+  },
+  {
+   "criterion": "Participants aged 65 years or older.",
+   "facts": [
+    "Age: 64 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 64 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 64 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 64 years\"}"
+   ]
+  },
+  {
+   "criterion": "Participants aged 65 years or older.",
+   "facts": [
+    "Age: 80 years",
+    "Has condition: hypertension"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 80 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 80 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 80 years\"}"
+   ]
+  },
+  {
+   "criterion": "Children aged 6 to 11 years.",
+   "facts": [
+    "Age: 9 years"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 9 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 9 years\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Age: 9 years\"}"
+   ]
+  },
+  {
+   "criterion": "Children aged 6 to 11 years.",
+   "facts": [
+    "Age: 34 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 34 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 34 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 34 years\"}"
+   ]
+  },
+  {
+   "criterion": "Younger than 18 years of age.",
+   "facts": [
+    "Age: 45 years",
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 45 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 45 years\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Age: 45 years\"}"
+   ]
+  },
+  {
+   "criterion": "Younger than 18 years of age.",
+   "facts": [
+    "Has condition: epilepsy"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Female participants only.",
+   "facts": [
+    "Sex: male",
+    "Age: 50 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}"
+   ]
+  },
+  {
+   "criterion": "Female participants only.",
+   "facts": [
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Sex: female\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Sex: female\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Sex: female\"}"
+   ]
+  },
+  {
+   "criterion": "Female participants only.",
+   "facts": [
+    "Age: 50 years",
+    "Has condition: migraine"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Male participants.",
+   "facts": [
+    "Sex: female",
+    "Age: 30 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: female\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: female\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: female\"}"
+   ]
+  },
+  {
+   "criterion": "Pregnant, breast-feeding or planning to become pregnant during the study.",
+   "facts": [
+    "Age: 44 years",
+    "Sex: male"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"Sex: male\"}"
+   ]
+  },
+  {
+   "criterion": "Pregnant, breast-feeding or planning to become pregnant during the study.",
+   "facts": [
+    "Age: 31 years",
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Currently pregnant.",
+   "facts": [
+    "Sex: female",
+    "Medical history: currently pregnant, 20 weeks"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"currently pregnant, 20 weeks\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"currently pregnant, 20 weeks\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"currently pregnant, 20 weeks\"}"
+   ]
+  },
+  {
+   "criterion": "Currently pregnant.",
+   "facts": [
+    "Sex: female",
+    "Medical history: not pregnant"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"not pregnant\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"not pregnant\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"not pregnant\"}"
+   ]
+  },
+  {
+   "criterion": "Postmenopausal women.",
+   "facts": [
+    "Sex: male",
+    "Age: 61 years"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Sex: male\"}"
+   ]
+  },
+  {
+   "criterion": "Postmenopausal women.",
+   "facts": [
+    "Sex: female",
+    "Age: 61 years"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Diagnosed with type 2 diabetes.",
+   "facts": [
+    "Age: 58 years",
+    "Has condition: type 2 diabetes"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"type 2 diabetes\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"type 2 diabetes\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"Has condition: type 2 diabetes\"}"
+   ]
+  },
+  {
+   "criterion": "Diagnosed with type 2 diabetes.",
+   "facts": [
+    "Age: 58 years",
+    "Has condition: asthma"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Diagnosed with type 1 diabetes.",
+   "facts": [
+    "Has condition: type 2 diabetes"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Documented diagnosis of asthma.",
+   "facts": [
+    "Has condition: asthma",
+    "Takes medication: salbutamol inhaler"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: asthma\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: asthma\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: asthma\"}"
+   ]
+  },
+  {
+   "criterion": "Documented diagnosis of asthma.",
+   "facts": [
+    "Has condition: chronic obstructive pulmonary disease"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "History of chronic kidney disease.",
+   "facts": [
+    "Has condition: chronic kidney disease stage 3"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: chronic kidney disease stage 3\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: chronic kidney disease stage 3\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: chronic kidney disease stage 3\"}"
+   ]
+  },
+  {
+   "criterion": "History of chronic kidney disease.",
+   "facts": [
+    "Has condition: type 2 diabetes",
+    "Takes medication: metformin"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Known diagnosis of epilepsy.",
+   "facts": [
+    "Has condition: epilepsy",
+    "Age: 27 years"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: epilepsy\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: epilepsy\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: epilepsy\"}"
+   ]
+  },
+  {
+   "criterion": "Active tuberculosis.",
+   "facts": [
+    "Has condition: hypertension"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Diagnosis of rheumatoid arthritis.",
+   "facts": [
+    "Has condition: rheumatoid arthritis",
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: rheumatoid arthritis\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: rheumatoid arthritis\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: rheumatoid arthritis\"}"
+   ]
+  },
+  {
+   "criterion": "Diagnosis of rheumatoid arthritis.",
+   "facts": [
+    "Has condition: osteoarthritis of the knee"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Known HIV infection.",
+   "facts": [
+    "Medical history: HIV negative on last test"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"HIV negative on last test\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"HIV negative on last test\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"HIV negative on last test\"}"
+   ]
+  },
+  {
+   "criterion": "Known HIV infection.",
+   "facts": [
+    "Has condition: HIV infection, on treatment"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"HIV infection\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"HIV infection\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"HIV infection\"}"
+   ]
+  },
+  {
+   "criterion": "History of any malignancy within the past 5 years.",
+   "facts": [
+    "Has condition: type 2 diabetes",
+    "Takes medication: insulin glargine"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Diagnosed with hypertension.",
+   "facts": [
+    "Has condition: hypertension",
+    "Takes medication: amlodipine 5 mg daily"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: hypertension\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: hypertension\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Has condition: hypertension\"}"
+   ]
+  },
+  {
+   "criterion": "Diagnosed with major depressive disorder.",
+   "facts": [
+    "Has condition: generalised anxiety disorder"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Currently taking metformin.",
+   "facts": [
+    "Takes medication: metformin 500 mg twice a day"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: metformin 500 mg twice a day\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: metformin 500 mg twice a day\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: metformin 500 mg twice a day\"}"
+   ]
+  },
+  {
+   "criterion": "Currently taking metformin.",
+   "facts": [
+    "Takes medication: insulin glargine"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "On a stable dose of metformin for at least 90 days before screening.",
+   "facts": [
+    "Takes medication: metformin 500 mg twice a day"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Treatment with a GLP-1 receptor agonist within 90 days before screening.",
+   "facts": [
+    "Takes medication: lisinopril 10 mg daily"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: lisinopril 10 mg daily\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: lisinopril 10 mg daily\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: lisinopril 10 mg daily\"}"
+   ]
+  },
+  {
+   "criterion": "Current use of insulin.",
+   "facts": [
+    "Takes medication: insulin glargine 20 units at night"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"insulin glargine 20 units at night\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"insulin glargine 20 units at night\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"insulin glargine 20 units at night\"}"
+   ]
+  },
+  {
+   "criterion": "Current use of insulin.",
+   "facts": [
+    "Medical history: has never used insulin"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"has never used insulin\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"has never used insulin\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"has never used insulin\"}"
+   ]
+  },
+  {
+   "criterion": "Current use of warfarin.",
+   "facts": [
+    "Takes medication: warfarin 3 mg daily"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: warfarin 3 mg daily\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"warfarin 3 mg daily\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: warfarin 3 mg daily\"}"
+   ]
+  },
+  {
+   "criterion": "Current use of warfarin.",
+   "facts": [
+    "Takes medication: paracetamol when needed"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Currently using an inhaled corticosteroid.",
+   "facts": [
+    "Takes medication: none"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: none\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: none\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"Takes medication: none\"}"
+   ]
+  },
+  {
+   "criterion": "Receiving systemic chemotherapy.",
+   "facts": [
+    "Has condition: asthma",
+    "Takes medication: salbutamol inhaler"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Taking amlodipine.",
+   "facts": [
+    "Takes medication: amlodipine 5 mg daily",
+    "Has condition: hypertension"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"amlodipine 5 mg daily\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: amlodipine 5 mg daily\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"Takes medication: amlodipine 5 mg daily\"}"
+   ]
+  },
+  {
+   "criterion": "Chronic haemodialysis or peritoneal dialysis.",
+   "facts": [
+    "Has condition: chronic kidney disease stage 3",
+    "Medical history: on haemodialysis three times a week since 2024"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"on haemodialysis three times a week since 2024\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"on haemodialysis three times a week since 2024\"}",
+    "{\"answer\":\"true\",\"fact\":\"F2\",\"words\":\"on haemodialysis three times a week since 2024\"}"
+   ]
+  },
+  {
+   "criterion": "Chronic haemodialysis or peritoneal dialysis.",
+   "facts": [
+    "Has condition: chronic kidney disease stage 3",
+    "Medical history: never had dialysis"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"never had dialysis\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"never had dialysis\"}",
+    "{\"answer\":\"false\",\"fact\":\"F2\",\"words\":\"never had dialysis\"}"
+   ]
+  },
+  {
+   "criterion": "Chronic haemodialysis or peritoneal dialysis.",
+   "facts": [
+    "Has condition: chronic kidney disease stage 3"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"chronic kidney disease stage 3\"}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"chronic kidney disease stage 3\"}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Current smoker.",
+   "facts": [
+    "Medical history: never smoked"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"never smoked\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"never smoked\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"never smoked\"}"
+   ]
+  },
+  {
+   "criterion": "Current smoker.",
+   "facts": [
+    "Medical history: smokes ten cigarettes a day"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"smokes ten cigarettes a day\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"smokes ten cigarettes a day\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"smokes ten cigarettes a day\"}"
+   ]
+  },
+  {
+   "criterion": "Current smoker.",
+   "facts": [
+    "Age: 40 years",
+    "Sex: male"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Known allergy to penicillin.",
+   "facts": [
+    "Medical history: allergic to penicillin"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"allergic to penicillin\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"allergic to penicillin\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"allergic to penicillin\"}"
+   ]
+  },
+  {
+   "criterion": "Known allergy to penicillin.",
+   "facts": [
+    "Medical history: no known drug allergies"
+   ],
+   "samples": [
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"no known drug allergies\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"no known drug allergies\"}",
+    "{\"answer\":\"false\",\"fact\":\"F1\",\"words\":\"no known drug allergies\"}"
+   ]
+  },
+  {
+   "criterion": "Has received an organ transplant.",
+   "facts": [
+    "Medical history: kidney transplant in 2021"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"kidney transplant in 2021\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"kidney transplant in 2021\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"kidney transplant in 2021\"}"
+   ]
+  },
+  {
+   "criterion": "Has received an organ transplant.",
+   "facts": [
+    "Medical history: appendix removed in 2010"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Has a cardiac pacemaker.",
+   "facts": [
+    "Medical history: pacemaker fitted in 2022"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"pacemaker fitted in 2022\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"pacemaker fitted in 2022\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"pacemaker fitted in 2022\"}"
+   ]
+  },
+  {
+   "criterion": "Has a cardiac pacemaker.",
+   "facts": [
+    "Has condition: hypertension"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Previous bariatric surgery.",
+   "facts": [
+    "Medical history: gastric bypass surgery in 2018"
+   ],
+   "samples": [
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"gastric bypass surgery in 2018\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"gastric bypass surgery in 2018\"}",
+    "{\"answer\":\"true\",\"fact\":\"F1\",\"words\":\"gastric bypass surgery in 2018\"}"
+   ]
+  },
+  {
+   "criterion": "HbA1c between 7.0% and 10.5% at screening.",
+   "facts": [
+    "Has condition: type 2 diabetes",
+    "Takes medication: metformin 500 mg twice a day"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "eGFR of at least 30 mL/min/1.73 m2 at screening.",
+   "facts": [
+    "Has condition: chronic kidney disease stage 3"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "History of myocardial infarction within 60 days before screening.",
+   "facts": [
+    "Medical history: heart attack in 2019"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Able to give written informed consent.",
+   "facts": [
+    "Age: 58 years",
+    "Sex: female"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Body mass index of 30 kg/m2 or above.",
+   "facts": [
+    "Age: 40 years",
+    "Has condition: type 2 diabetes"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Willing to attend all study visits.",
+   "facts": [
+    "Age: 33 years"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Systolic blood pressure above 180 mmHg at screening.",
+   "facts": [
+    "Has condition: hypertension",
+    "Takes medication: amlodipine 5 mg daily"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Life expectancy of less than 12 months in the investigator's opinion.",
+   "facts": [
+    "Age: 70 years",
+    "Has condition: type 2 diabetes"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Participation in another interventional study within 30 days.",
+   "facts": [
+    "Has condition: asthma"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Any condition that, in the investigator's judgement, makes the participant unsuitable.",
+   "facts": [
+    "Age: 58 years",
+    "Has condition: type 2 diabetes"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Alanine aminotransferase more than three times the upper limit of normal.",
+   "facts": [
+    "Takes medication: atorvastatin 20 mg daily"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  },
+  {
+   "criterion": "Stable body weight for 3 months before screening.",
+   "facts": [
+    "Age: 45 years",
+    "Sex: male"
+   ],
+   "samples": [
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}",
+    "{\"answer\":\"unknown\",\"fact\":null,\"words\":null}"
+   ]
+  }
+ ]
+}
