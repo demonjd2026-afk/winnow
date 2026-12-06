@@ -17,7 +17,7 @@ export class InterestWindow {
    * The sites allowed to make this write, as exact origins with the port. Never "*".
    */
   static CALLERS = [
-    "http://127.0.0.1:8080",
+    "https://winnow-trials.jayanthdolai.workers.dev",
   ];
 
   /**

@@ -5,7 +5,8 @@ an automated script checks conformance before that.
 
 ## Checklist
 
-- [ ] Deploy `site/` and `desk/` to two https origins; run `tools/set-origins.mjs`; rebuild both networks.
+- [x] Deploy `site/` and `desk/` to two https origins; run `tools/set-origins.mjs`; rebuild both networks.
+      Live at https://winnow-trials.jayanthdolai.workers.dev and https://mistral-bay-desk.jayanthdolai.workers.dev.
 - [ ] `check_partner.mjs` passes for both live URLs; run the official validation script when it is published.
 - [ ] Manual pass with a real key: profile by chat, search, check a real study, the desk hop, the interest window, forget everything.
 - [ ] Run `tools/eval-judge.mjs --attacks` on a small open model and one stronger model; commit `docs/eval/*.md` and put the numbers in the description.

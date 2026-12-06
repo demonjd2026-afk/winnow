@@ -19,6 +19,10 @@ It is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb
 an open agentic website that conforms to MVP Profile 0.3, plus a second site on its own
 origin that shows what a research site's own agent could answer.
 
+**Live:** [Winnow](https://winnow-trials.jayanthdolai.workers.dev/) ·
+[demo research site](https://mistral-bay-desk.jayanthdolai.workers.dev/) ·
+MCP endpoint at `https://winnow-trials.jayanthdolai.workers.dev/mcp`
+
 ![Architecture](docs/architecture.png)
 
 ## The problem
@@ -71,6 +75,10 @@ assistant section and add a key for an OpenAI-compatible provider that allows br
 calls (the default is hosted Otari with `alibaba/qwen3.8-flash`). Use a key with a low
 spending limit; on local host names the runtime also keeps it in a cookie. Afterwards
 delete the saved setup and close the tab.
+
+The committed files point at the hosted research site, so a local Winnow talks to that
+one. To pair it with the local research site instead, put the two local addresses back
+with `git revert` of the hosting commit on a scratch branch.
 
 ## Tests
 

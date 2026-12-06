@@ -12,7 +12,7 @@
     AI providers the settings panel offers, and the one partner site in
     agent-manifest.json. tools/set-origins.mjs rewrites the partner origin for hosting.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://clinicaltrials.gov https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com http://localhost:8081; frame-src 'self' http://localhost:8081; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://clinicaltrials.gov https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com https://mistral-bay-desk.jayanthdolai.workers.dev; frame-src 'self' https://mistral-bay-desk.jayanthdolai.workers.dev; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -269,7 +269,7 @@
         <h2 id="sites-title">Run a research site? Answer for yourself.</h2>
         <p class="band-lede">Registry records lag. Your own website can say “still enrolling here, checked this week” through an agent you publish yourself: one data file and one network file, no platform in the middle. Other sites' assistants ask it after their visitor agrees, and contact details are typed in your own window.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="http://localhost:8081/" target="_blank" rel="noopener noreferrer">Open the demo research site</a>
+          <a class="btn btn-primary" href="https://mistral-bay-desk.jayanthdolai.workers.dev/" target="_blank" rel="noopener noreferrer">Open the demo research site</a>
           <a class="btn btn-ghost" href="https://github.com/demonjd2026-afk/winnow/tree/main/desk" target="_blank" rel="noopener noreferrer">See how it is built</a>
         </div>
       </div>

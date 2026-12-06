@@ -9,7 +9,7 @@
 export const DESK = {
   label: "Mistral Bay Research Unit (demo site)",
   short: "Mistral Bay",
-  network: "http://localhost:8081/mistral_bay_desk",
+  network: "https://mistral-bay-desk.jayanthdolai.workers.dev/mistral_bay_desk",
 };
 
 export const SAMPLE_STUDY = {

@@ -29,7 +29,7 @@
     # The name the consent card shows for each partner network, keyed by the exact URL in
     # the calling agent's "tools". tools/set-origins.mjs rewrites these for hosting.
     "link_labels": {
-        "http://localhost:8081/mistral_bay_desk": "Mistral Bay Research Unit (demo site)"
+        "https://mistral-bay-desk.jayanthdolai.workers.dev/mistral_bay_desk": "Mistral Bay Research Unit (demo site)"
     },
 
     "commondefs": {
@@ -108,7 +108,7 @@ Reply in short plain sentences. No tables unless asked.
             # website_* tools are added by the runtime from actions.agentTools.
             "tools": [
                 "criterion_judge",
-                "http://localhost:8081/mistral_bay_desk"
+                "https://mistral-bay-desk.jayanthdolai.workers.dev/mistral_bay_desk"
             ]
         },
         {
