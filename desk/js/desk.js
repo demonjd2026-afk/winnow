@@ -193,6 +193,14 @@ class Chrome {
     this.toggle = document.querySelector("#theme-toggle");
     this.toggle.addEventListener("click", () => this.switchTheme());
     this.labelToggle();
+    // The small-screen menu is a popover: Escape and a click outside close it without
+    // code. Choosing a link closes it here.
+    const menu = document.querySelector("#menu");
+    menu?.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        menu.hidePopover?.();
+      }
+    });
     const masthead = document.querySelector("#masthead");
     const mark = () => masthead.classList.toggle("scrolled", window.scrollY > 8);
     window.addEventListener("scroll", mark, { passive: true });

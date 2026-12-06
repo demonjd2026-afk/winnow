@@ -30,6 +30,7 @@
   --deep-line: rgba(240, 248, 246, .18);
   --notice: #f4c542;
   --notice-ink: #2c2100;
+  --field-line: light-dark(#6f8a87, #5c8088);
   --focus: light-dark(#9a4d00, #ffd166);
   --display: "Source Serif", Georgia, "Times New Roman", serif;
   --body: "Atkinson", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -79,6 +80,11 @@ code { font: 700 .82em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
 .mainnav a[aria-current] { color: var(--primary); background: var(--primary-soft); }
 .tool { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-control); cursor: pointer; }
 .tool:hover { color: var(--ink); border-color: var(--line-strong); }
+.menu-open { display: none; }
+.menu { position: fixed; inset: calc(var(--masthead) + 44px) var(--gutter) auto auto; min-width: 220px; margin: 0; padding: 6px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .5); }
+.menu a { display: block; padding: 11px 12px; color: var(--ink); font-weight: 700; text-decoration: none; border-radius: 8px; }
+.menu a:hover, .menu a:focus-visible { background: var(--raised); }
+::placeholder { color: var(--muted); opacity: 1; }
 .tool .icon-sun { display: none; }
 .tool.is-dark .icon-sun { display: inline; }
 .tool.is-dark .icon-moon { display: none; }
@@ -139,7 +145,7 @@ code { font: 700 .82em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
 .panel-note { margin-top: 10px; padding: 9px 13px; background: var(--raised); border-left: 3px solid var(--notice); border-radius: 4px; color: var(--muted); font-size: .94rem; }
 .field { margin-top: 18px; }
 .field label { display: block; font-weight: 700; font-size: .95rem; }
-.field input, .field select { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 13px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-control); }
+.field input, .field select { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 13px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-control); }
 .field input:hover, .field select:hover { border-color: var(--primary); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .form-status { margin-top: 16px; padding: 11px 14px; color: var(--closed); background: var(--closed-soft); border-radius: var(--r-control); font-weight: 700; }
@@ -161,23 +167,136 @@ code { font: 700 .82em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
 .assistant-note + .assistant-note { margin-top: 8px; color: var(--ink); background: var(--open-soft); border-color: transparent; }
 .assistant-note + .assistant-note strong, .assistant-note + .assistant-note .icon { color: var(--open); }
 #assistant-status { margin: 12px 0 14px; color: var(--muted); font-size: .96rem; }
-/* The agent runtime's own interface. It reads the --ns-* variables, so it follows the theme. */
-#agent-app { --ns-font: var(--body); --ns-bg: var(--surface); --ns-fg: var(--ink); --ns-primary: light-dark(#0b5a63, #1f7f7c); --ns-accent: light-dark(#0b5a63, #1f7f7c); --ns-border: var(--line); --ns-panelbg: var(--surface); --ns-msgbg: var(--raised); --ns-muted: var(--muted); display: grid; gap: 12px; }
-#agent-app .ns-chat { height: 100%; background: var(--ns-bg); }
-#agent-app label { font-weight: 400; }
-#agent-app input, #agent-app select, #agent-app textarea { margin-top: 0; }
-#agent-app button { font-weight: 400; }
-/* The runtime paints agent cards white whatever the theme; give them the theme's surface
-   so their text stays readable in the dark theme. */
-#agent-app .ns-anode { background: var(--raised); color: var(--ink); }
-#agent-app .ns-anode.idle .ns-adot { background: var(--line-strong); }
+/* ---- the chat ----
+   Drawn by the agent runtime (runtime/, unchanged). Everything below restyles it from
+   the outside, through its --ns-* variables and its class names: the same treatment as
+   on Winnow, in this site's own colours. The runtime sets --ns-primary inline from the
+   manifest, hence the !important on that one variable. */
+#agent-app { --ask: light-dark(#8a5200, #ffc24b); --ask-soft: light-dark(#fbeccb, #3b2d0c); --ns-font: var(--body); --ns-bg: var(--surface); --ns-fg: var(--ink); --ns-primary: var(--primary) !important; --ns-accent: var(--primary); --ns-border: var(--line); --ns-panelbg: var(--surface); --ns-msgbg: transparent; --ns-muted: var(--muted); --ns-user-bg: var(--primary-soft); --ns-user-fg: var(--ink); --ns-radius: 16px; display: grid; gap: 12px; font-size: .95rem; }
 #agent-app a { color: var(--primary); }
-#agent-app > [data-ns-slot="settings"] { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-.assistant-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
-.assistant-panels > [data-ns-slot] { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+#agent-app button { font-family: var(--body); }
+#agent-app :is(input, select, textarea) { font-family: var(--body); color: var(--ink); background: var(--raised); border-color: var(--field-line); }
+#agent-app ::placeholder { color: var(--muted); opacity: 1; }
+#agent-app :is(input, select, textarea):focus-visible { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+/* Identity bar. */
+#agent-app .ns-header { flex-wrap: wrap; gap: 8px 10px; padding: 0; border-bottom: 0; }
+#agent-app .ns-title { flex: 1 1 auto; font: 600 1.12rem/1.2 var(--display); white-space: nowrap; }
+#agent-app .ns-llmbadge { order: 3; margin-left: 0; padding: 4px 10px; font-size: .74rem; border: 0; border-radius: 999px; }
+#agent-app .ns-llmbadge.pending { color: var(--primary); background: var(--primary-soft); }
+#agent-app .ns-llmbadge.real { color: var(--open); background: var(--open-soft); }
+#agent-app .ns-llmbadge.error { color: var(--closed); background: var(--closed-soft); }
+#agent-app .ns-llmbadge.mock { color: var(--ask); background: var(--ask-soft); }
+#agent-app .ns-devtoggle { order: 2; white-space: nowrap; height: 30px; padding: 0 10px; font-size: .78rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+#agent-app .ns-devtoggle:hover { color: var(--ink); border-color: var(--line-strong); }
+#agent-app .ns-devtoggle.on { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
+#agent-app .ns-breadcrumb { order: 4; font-family: var(--body); font-size: .78rem; color: var(--muted); }
+
+/* Settings: a slim row that opens into the form. */
+#agent-app > [data-ns-slot="settings"] { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#agent-app .ns-settings { border-top: 0; font-size: .84rem; }
+#agent-app .ns-settings > summary { padding: 10px 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
+#agent-app .ns-settings > summary:hover { color: var(--ink); }
+#agent-app .ns-settings[open] > summary { color: var(--ink); border-bottom: 1px solid var(--line); }
+#agent-app .ns-settings-body { gap: 10px; padding: 14px; }
+#agent-app .ns-settings-body label { gap: 5px; margin: 0; font-weight: 700; font-size: .82rem; color: var(--muted); }
+#agent-app .ns-settings-body :is(input, select) { width: 100%; min-height: 38px; margin: 0; padding: 8px 10px; font-size: .9rem; border: 1px solid var(--field-line); border-radius: 8px; }
+#agent-app .ns-settings-body button { min-height: 36px; padding: 0 14px; font-weight: 700; font-size: .86rem; color: var(--primary-ink); background: var(--primary); border: 1px solid var(--primary); border-radius: 8px; }
+#agent-app .ns-settings-body button.ghost { color: var(--ink); background: transparent; border-color: var(--line-strong); }
+#agent-app .ns-in-use { font-size: .84rem; color: var(--ink); }
+#agent-app .ns-key-help { background: var(--raised); border-color: var(--line); }
+#agent-app .ns-key-providers a { color: var(--primary); background: var(--surface); border-color: var(--line-strong); }
+#agent-app .ns-hint { font-size: .78rem; color: var(--muted); }
+#agent-app .ns-hint.warn { color: var(--ask); }
+#agent-app .ns-settings-advanced { border-top-color: var(--line); }
+
+.assistant-panels { display: grid; gap: 12px; }
+#agent-app .ns-chat { height: 100%; min-height: 0; background: transparent; border: 0; border-radius: 0; }
+#agent-app .ns-msgs { gap: 14px; padding: 18px 16px 8px; scrollbar-width: thin; scroll-behavior: smooth; }
+#agent-app .ns-msg { max-width: 88%; padding: 10px 14px; line-height: 1.5; overflow-wrap: anywhere; }
+#agent-app .ns-msg.user { border-radius: 16px 16px 4px 16px; }
+/* The assistant speaks without a bubble, beside a small Winnow mark drawn in CSS. */
+#agent-app .ns-msg.bot:not(.ns-consent, .ns-turn-status, .ns-linker) { position: relative; max-width: 100%; padding: 1px 0 1px 34px; background: transparent; }
+#agent-app .ns-msg.bot:not(.ns-consent, .ns-turn-status, .ns-linker)::before { content: ""; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(var(--primary-ink), var(--primary-ink)) 5px 6.5px / 12px 2px no-repeat, linear-gradient(var(--primary-ink), var(--primary-ink)) 7px 10px / 8px 2px no-repeat, linear-gradient(var(--primary-ink), var(--primary-ink)) 9px 13.5px / 4px 2px no-repeat, var(--primary); }
+#agent-app .ns-rich :is(p, ul, ol) { margin: .55em 0; }
+#agent-app .ns-rich :is(ul, ol) { padding-left: 1.2em; }
+#agent-app .ns-rich ul { list-style: disc; } #agent-app .ns-rich ol { list-style: decimal; }
+#agent-app .ns-rich li + li { margin-top: .25em; }
+#agent-app .ns-rich :is(h1, h2, h3, h4, h5, h6) { font: 700 1.02em/1.3 var(--body); }
+#agent-app .ns-rich code { padding: 1px 5px; font-size: .86em; background: var(--raised); border-radius: 5px; }
+#agent-app .ns-rich pre { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; }
+#agent-app .ns-rich pre code { padding: 0; background: transparent; }
+#agent-app .ns-rich blockquote { border-left-color: var(--line-strong); color: var(--muted); }
+#agent-app .ns-rich :is(th, td) { border-bottom-color: var(--line); }
+#agent-app .ns-rich th { background: var(--raised); }
+/* "Working on it": a quiet line of text with a slow shimmer, no spinner. */
+#agent-app .ns-turn-status { padding: 0 0 0 34px; background: transparent; }
+#agent-app .ns-turn-status-spinner { display: none; }
+@keyframes shimmer { to { background-position: -300% 0; } }
+#agent-app .ns-turn-status-text { font-size: .86rem; color: transparent; background: linear-gradient(90deg, var(--muted) 35%, var(--ink) 50%, var(--muted) 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 2.2s linear infinite; }
+/* Permission tickets: a request to contact another site, or to open its window. */
+#agent-app .ns-consent { max-width: 100%; padding: 14px 16px; color: var(--ink); background: var(--raised); border: 1px solid var(--line-strong); border-left: 3px solid var(--ask); border-radius: 12px; white-space: normal; }
+#agent-app .ns-consent-title { font-size: .96rem; font-weight: 400; line-height: 1.4; margin-bottom: 8px; }
+#agent-app .ns-consent-sub { display: inline-block; max-width: 100%; margin-bottom: 10px; padding: 3px 9px; font: 400 .78rem/1.4 var(--body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+#agent-app .ns-consent-req { margin-bottom: 12px; padding: 2px 0 2px 12px; font-size: .9rem; font-style: normal; color: var(--ink); border-left: 2px solid var(--line-strong); }
+#agent-app .ns-consent-actions { flex-wrap: wrap; gap: 8px; }
+#agent-app .ns-consent-actions button { min-height: 38px; padding: 0 16px; font-weight: 700; font-size: .88rem; color: var(--primary-ink); background: var(--primary); border: 1px solid var(--primary); border-radius: 9px; cursor: pointer; }
+#agent-app .ns-consent-actions button[data-d="always"] { color: var(--ink); background: transparent; border-color: var(--line-strong); }
+#agent-app .ns-consent-actions button.ghost { padding: 0 10px; color: var(--muted); background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#agent-app .ns-consent-actions button.ghost:hover { color: var(--ink); }
+#agent-app .ns-consent-done { font-size: .88rem; color: var(--open); }
+#agent-app .ns-linker { color: var(--ink); background: var(--raised); border-color: var(--line-strong); }
+#agent-app .ns-widget, #agent-app .ns-w-choice { color: var(--ink); background: var(--raised); }
+#agent-app .ns-w-choice:hover:not(:disabled) { background: var(--surface); }
+/* Composer: one field with the send control beside it. */
+#agent-app .ns-inputbar { position: relative; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 6px; background: var(--raised); border: 1.5px solid var(--field-line); border-radius: 16px; transition: border-color .15s; }
+#agent-app .ns-inputbar::before { content: ""; position: absolute; inset: auto 0 calc(100% + 1.5px); height: 22px; background: linear-gradient(to top, var(--surface), transparent); pointer-events: none; }
+#agent-app .ns-inputbar:focus-within, #agent-app .ns-inputbar[data-turn-active="true"] { border-color: var(--primary); }
+#agent-app .ns-inputbar:focus-within { box-shadow: 0 0 0 3px var(--primary-soft); }
+#agent-app .ns-inputbar .ns-input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 8px; font-size: .98rem; background: transparent; border: 0; box-shadow: none; }
+#agent-app .ns-inputbar .ns-input:focus-visible { outline: 0; box-shadow: none; }
+#agent-app .ns-inputbar button { flex: none; min-height: 40px; padding: 0 16px; font-weight: 700; font-size: .9rem; border-radius: 11px; }
+#agent-app .ns-send { color: var(--primary-ink); background: var(--primary); }
+#agent-app #ns-newchat { padding: 0 10px; color: var(--muted) !important; background: transparent !important; border: 0 !important; }
+#agent-app #ns-newchat:hover { color: var(--ink) !important; }
+/* The agents in play; the one working is outlined. */
+.assistant-panels > [data-ns-slot="agents"] { min-width: 0; }
+#agent-app .ns-agents { gap: 10px; padding: 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
+#agent-app .ns-agents h3 { font: 700 .82rem/1.2 var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+#agent-app .ns-status { font-size: .84rem; color: var(--muted); }
+#agent-app #ns-anodes { display: flex; flex-wrap: wrap; gap: 8px; }
+#agent-app .ns-anode { position: relative; flex: 0 1 auto; min-width: 0; max-width: 100%; gap: 9px; padding: 8px 12px; color: var(--ink); background: var(--raised); border: 1.5px solid var(--line); border-radius: 12px; transition: border-color .15s; }
+#agent-app .ns-anode:hover { border-color: var(--primary); }
+#agent-app .ns-anode .ns-aicon { font-size: 15px; }
+#agent-app .ns-anode .ns-aname { font-size: .84rem; font-weight: 700; }
+#agent-app .ns-anode :is(.ns-arole, .ns-aaddr) { font-size: .74rem; color: var(--muted); }
+#agent-app .ns-anode.idle .ns-adot { background: var(--line-strong); }
+#agent-app .ns-anode.done .ns-adot { background: var(--open); }
+#agent-app .ns-anode.active { border-color: var(--primary); box-shadow: none; }
+#agent-app .ns-anode.active .ns-adot { background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+/* Developer view and the agent details window: the runtime paints these for a light
+   page, so they are given the theme's surfaces to stay readable in the dark. */
+#agent-app :is(.ns-graph, .ns-log) { border-color: var(--line); border-radius: 12px; }
+#agent-app :is(.ns-graph, .ns-log, .ns-agents) h3 { letter-spacing: 0; text-transform: none; }
+#agent-app :is(.ns-node, .ns-tbox) { color: var(--ink); background: var(--raised); border-color: var(--line-strong); }
+#agent-app .ns-node.origin { color: var(--ask); background: var(--ask-soft); border-color: var(--ask); }
+#agent-app :is(.ns-node, .ns-tbox).active { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
+#agent-app .ns-tbox.leaf { color: var(--muted); }
+#agent-app .ns-tchildren > li:last-child::after { background: var(--surface); }
+#agent-app .ns-row { color: var(--ink); background: var(--raised); }
+#agent-app .ns-row pre { color: var(--ink); background: var(--surface); border-color: var(--line); }
+#agent-app .ns-row:is(.k-error, .status-error) { background: var(--closed-soft); }
+#agent-app .ns-row:is(.k-remote_call, .k-mcp_call) { background: var(--primary-soft); }
+#agent-app .ns-pill { color: var(--primary); background: var(--primary-soft); }
+#agent-app .ns-toolbar :is(input, button) { color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+#agent-app .ns-modal-card { color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; }
+#agent-app .ns-modal-card pre, #agent-app .ns-mact { color: var(--ink); background: var(--raised); border-color: var(--line-strong); }
+#agent-app .ns-modal-close { color: var(--muted); }
+
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 /* A fixed height, so a long conversation scrolls inside the chat and never pushes the
    rest of the page out of reach. */
-.assistant-panels > [data-ns-slot="chat"] { height: clamp(380px, 60vh, 640px); }
+.assistant-panels > [data-ns-slot="chat"] { min-width: 0; height: clamp(420px, 62vh, 700px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 
 /* ---- footer ---- */
 .footer { background: var(--deep); color: var(--deep-muted); }
@@ -201,18 +320,23 @@ code { font: 700 .82em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, mono
   .hero-in, .split, .band-head { grid-template-columns: minmax(0, 1fr); }
   .band-head { align-items: start; }
   .mainnav { display: none; }
-  .tool { margin-left: auto; }
+  .menu-open { display: inline-flex; margin-left: auto; }
+  .masthead-in { gap: 10px; }
   .footer-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .steps, .assistant-panels, .grant, .fact, .footer-in { grid-template-columns: minmax(0, 1fr); }
+  #agent-app .ns-inputbar { flex-wrap: wrap; }
+  #agent-app .ns-inputbar .ns-input { flex-basis: 100%; }
+  #agent-app .ns-send { flex: 1; }
   .study { padding: 22px; }
   .demo-strip { justify-content: flex-start; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #agent-app .ns-turn-status-text { color: var(--muted); background: none; }
 }
 
 /* ---- the call-back window (bridge/interest-window.js) ----

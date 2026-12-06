@@ -12,6 +12,18 @@ export const DESK = {
   network: "https://mistral-bay-desk.jayanthdolai.workers.dev/mistral_bay_desk",
 };
 
+// A made-up person for "Try the sample check" in the hero. The page fills these in only
+// when no details are saved yet, and labels them as an example.
+export const SAMPLE_PERSON = {
+  age: 58,
+  sex: "female",
+  country: "India",
+  city: "",
+  conditions: "type 2 diabetes\nchronic kidney disease stage 3",
+  medications: "metformin 500 mg twice a day",
+  history: "not on dialysis",
+};
+
 export const SAMPLE_STUDY = {
   nctId: "MB-DEMO-01",
   // Not on any registry. The link is the made-up research site's own page for it, so the

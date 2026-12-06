@@ -134,6 +134,8 @@ export class Winnower {
     };
     const work = async (row, item) => {
       if (item.blocked) {
+        // Marked, so the printed sheet can leave the point's own text out.
+        row.blocked = true;
         return settle(row, "ask", `Not sent to the AI model: ${item.blocked}.`);
       }
       if (!this.judge) {

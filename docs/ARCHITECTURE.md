@@ -85,13 +85,19 @@ the judge's prompt, and the visitor's key is handled only by the runtime.
 
 ## Decisions and trade-offs
 
-- **No CDN, no build step, one small library.** The page holds an AI key in the
+- **No CDN, no build step, two small libraries.** The page can hold an AI key in the
   browser, and the spec asks publishers to minimise third-party scripts. So nothing
   loads from another origin. The interface is ES modules and modern CSS (`light-dark()`
-  themes, view transitions, `<dialog>`), with one self-hosted, pinned library: Motion
-  (MIT) for the hero illustration and the scroll indicator. Fonts and icons are
-  self-hosted too. A component framework would add a build step and a dependency tree
-  to a page whose value is that anyone can read exactly what runs.
+  themes, view transitions, `<dialog>`, `:has()`), with two self-hosted, pinned
+  libraries: Motion 15 (MIT) for the hero's opening, the count-up and the screening-sheet
+  illustration, and OGL 1.0 (Unlicense) for the WebGL field in the hero, which falls back
+  to one still frame without WebGL or when the visitor asks for less motion. Fonts
+  (Anybody, Atkinson Hyperlegible Next) and icons are self-hosted too. A component
+  framework would add a build step and a dependency tree to a page whose value is that
+  anyone can read exactly what runs.
+- **The chat is restyled, not rebuilt.** The assistant's interface is the reference
+  runtime's, unchanged. `styles.css` restyles it from the outside through its variables
+  and class names, so conformance does not depend on the look.
 - **Free demo mode, with the private path one step away.** The spec lets a site publish
   a default router it pays for (§4, "Default inference"). Winnow does, so that anyone can
   try a check with no key: the page calls a relay on its own origin, which adds the

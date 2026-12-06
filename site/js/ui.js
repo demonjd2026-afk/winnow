@@ -1,8 +1,9 @@
 // Interface behaviour that is not part of the check itself: the theme switch, the action
-// palette, the side-panel tabs, the scroll indicator and the screening-sheet illustration
-// in the hero. The animation library (Motion, MIT) is bundled and self-hosted in
+// palette, the side-panel tabs, the scroll indicator, the hero's opening, the quick
+// prompts under the chat, the count-up on a finished check and the screening-sheet
+// illustration. The animation library (Motion, MIT) is bundled and self-hosted in
 // ../vendor/motion.js; nothing here loads code from another origin.
-import { animate, inView, scroll } from "../vendor/motion.js";
+import { animate, inView, scroll, stagger } from "../vendor/motion.js";
 import { App } from "./app.js";
 import { toast } from "./toast.js";
 
@@ -115,8 +116,9 @@ class Palette {
       { label: "Open the assistant", run: () => $("#tab-assistant")?.click() },
       { label: "Show the log of what left this browser", run: () => $("#tab-ledger")?.click() },
       { label: "Verify the log's chain", run: () => { $("#tab-ledger")?.click(); page.verifyLedger(); } },
-      { label: "Switch to light theme", run: () => Theme.set("light") },
-      { label: "Switch to dark theme", run: () => Theme.set("dark") },
+      Theme.current() === "dark"
+        ? { label: "Switch to light theme", run: () => Theme.set("light") }
+        : { label: "Switch to dark theme", run: () => Theme.set("dark") },
       { label: "Use the system theme", run: () => Theme.set("system") },
       { label: "Go to: How it works", run: go("#how") },
       { label: "Go to: Who sees what", run: go("#privacy") },
@@ -252,6 +254,14 @@ class Wayfinding {
         observer.observe(section);
       }
     }
+    // The small-screen menu is a popover: Escape and a click outside close it without
+    // code. Choosing a link closes it here.
+    const menu = $("#menu");
+    menu?.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        menu.hidePopover?.();
+      }
+    });
     const masthead = $(".masthead");
     const onScroll = () => masthead?.classList.toggle("scrolled", window.scrollY > 8);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -259,10 +269,141 @@ class Wayfinding {
   }
 }
 
-// ---- hero illustration -----------------------------------------------------------
+// ---- the hero's opening ------------------------------------------------------------
 
 /**
- * The screening sheet in the hero: a scripted illustration of one check, with the same
+ * One sequence when the page opens: the words, then the three screens, then their
+ * labels. The field itself fades in from js/field.js. Nothing else on the page animates
+ * on its own.
+ */
+class Opening {
+  static start() {
+    if (reduceMotion.matches || !$("#stage")) {
+      return;
+    }
+    const ease = [0.2, 0.7, 0.2, 1];
+    animate("#stage .hero-copy > *", { opacity: [0, 1], y: [14, 0] }, { duration: 0.7, delay: stagger(0.09), ease: ease });
+    animate("#stage .screen", { opacity: [0, 1], scaleY: [0, 1] }, { duration: 0.9, delay: stagger(0.16, { startDelay: 0.45 }), ease: ease });
+    animate("#stage .stages li, #stage .constellation", { opacity: [0, 1] }, { duration: 0.6, delay: stagger(0.16, { startDelay: 0.75 }) });
+    animate("#stage .hero-facts > div", { opacity: [0, 1] }, { duration: 0.6, delay: stagger(0.08, { startDelay: 0.9 }) });
+  }
+}
+
+// ---- quick prompts under the chat ------------------------------------------------
+
+/**
+ * Ready-made requests, the same ones the published network lists as sample queries.
+ * Choosing one types it into the assistant's own box and sends it, exactly as if the
+ * visitor had typed it. They appear once the assistant can answer.
+ */
+class QuickPrompts {
+  static PROMPTS = [
+    ["Describe a made-up person", "I am 58, female, with type 2 diabetes and chronic kidney disease, and I take metformin. I live in India."],
+    ["Find studies", "Find recruiting studies for type 2 diabetes in India."],
+    ["Check the first study", "Check the first study point by point."],
+    ["Ask the research site", "Ask the research site whether the sample study is still enrolling and how many visits it needs."],
+    ["Am I eligible?", "Am I eligible for this study?"],
+  ];
+
+  static start() {
+    const root = $("#quick-prompts");
+    if (!root) {
+      return;
+    }
+    for (const [label, text] of QuickPrompts.PROMPTS) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "prompt";
+      chip.textContent = label;
+      chip.title = text;
+      chip.addEventListener("click", () => QuickPrompts.send(text));
+      root.append(chip);
+    }
+    // The runtime mounts the chat a moment after the page loads.
+    const show = () => {
+      const ready = Boolean($("#ns-input")) && App.page?.aiReady();
+      root.hidden = !ready;
+      return ready;
+    };
+    if (!show()) {
+      const watcher = new MutationObserver(() => {
+        if (show()) {
+          watcher.disconnect();
+        }
+      });
+      watcher.observe($("#assistant"), { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  static send(text) {
+    const input = $("#ns-input");
+    const button = $("#ns-send");
+    if (!input || !button || button.disabled) {
+      return;
+    }
+    input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    button.click();
+  }
+}
+
+// ---- count-up on a finished check ------------------------------------------------
+
+/**
+ * When a check finishes, its three counts run up from zero once. The numbers are the
+ * ones the page already wrote; this only animates their first appearance.
+ */
+class Tally {
+  // The finished counts already shown, by study, and the elements being animated. A
+  // redraw (a filter change, say) draws the same counts again and must not replay them.
+  static shown = new Set();
+
+  static busy = new WeakSet();
+
+  static start() {
+    const results = $("#results");
+    if (!results) {
+      return;
+    }
+    new MutationObserver(() => {
+      for (const tally of results.querySelectorAll(".result > .tally")) {
+        if (Tally.busy.has(tally)) {
+          continue;
+        }
+        const key = `${tally.closest(".study")?.dataset.study}|${tally.textContent}`;
+        if (Tally.shown.has(key)) {
+          continue;
+        }
+        Tally.shown.add(key);
+        if (!reduceMotion.matches) {
+          Tally.busy.add(tally);
+          Tally.run(tally);
+        }
+      }
+    }).observe(results, { childList: true, subtree: true });
+  }
+
+  static run(tally) {
+    for (const part of tally.children) {
+      const match = /^(\d+)(.*)$/.exec(part.textContent);
+      if (!match || match[1] === "0") {
+        continue;
+      }
+      const end = Number(match[1]);
+      animate(0, end, {
+        duration: 0.7,
+        ease: "easeOut",
+        onUpdate: (value) => { part.textContent = `${Math.round(value)}${match[2]}`; },
+        onComplete: () => { part.textContent = `${end}${match[2]}`; },
+      });
+    }
+  }
+}
+
+// ---- screening-sheet illustration ------------------------------------------------
+
+/**
+ * The screening sheet beside "How one criterion gets checked": a scripted illustration of one check, with the same
  * parts the real result uses (votes, a discarded answer, a blocked point). It is
  * labelled as an illustration and makes no request of any kind.
  */
@@ -322,6 +463,7 @@ class DemoSheet {
     const pip = document.createElement("i");
     pip.className = `pip pip-${vote}`;
     pip.textContent = DemoSheet.LETTERS[vote];
+    pip.setAttribute("aria-hidden", "true");
     entry.pips.append(pip);
     return pip;
   }
@@ -401,6 +543,9 @@ Theme.start();
 Tabs.start();
 Palette.start();
 Wayfinding.start();
+Opening.start();
+QuickPrompts.start();
+Tally.start();
 DemoSheet.start();
 // Exposed for site.js, which reports a blocked partner request through the same toasts.
 export { toast };

@@ -7,7 +7,8 @@ import { Judge } from "./judge.js";
 import { Ledger } from "./ledger.js";
 import { Prefilter } from "./prefilter.js";
 import { Registry } from "./registry.js";
-import { SAMPLE_STUDY } from "./sample.js";
+import { SAMPLE_PERSON, SAMPLE_STUDY } from "./sample.js";
+import { QuestionSheet } from "./sheet.js";
 import { toast } from "./toast.js";
 import { Profile, Winnower } from "./winnower.js";
 
@@ -219,6 +220,35 @@ class Page {
     return { ok: true, profile: JSON.parse(JSON.stringify(this.profile)), note: "Saved in this tab only. Earlier checks were cleared." };
   }
 
+  /**
+   * One click from the hero to a real check. With no details saved yet, it saves the
+   * made-up example person through setProfile, the same path as the Save button, and
+   * says that it is an example. Details the visitor already saved are left alone. Then
+   * it starts the made-up study's check through checkTrial, which still asks before
+   * anything is sent to a model.
+   *
+   * :return: checkTrial's result.
+   */
+  /**
+   * True while the saved details are exactly the made-up example person, so the form
+   * can say so. It is worked out from the details, so it also holds after a reload.
+   */
+  isExamplePerson() {
+    return JSON.stringify(this.profile) === JSON.stringify(Profile.normalise(SAMPLE_PERSON).profile);
+  }
+
+  async trySample() {
+    if (JSON.stringify(this.profile) === JSON.stringify(Profile.empty())) {
+      const saved = this.setProfile(SAMPLE_PERSON);
+      if (saved.ok) {
+        this.setStatus("profile-status", "An example person is filled in. Replace these details with your own at any time.");
+      }
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(`#study-${SAMPLE_STUDY.nctId}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    return this.checkTrial({ id: SAMPLE_STUDY.nctId });
+  }
+
   async searchTrials(input) {
     const condition = Guard.clean(input?.condition || this.profile.conditions[0] || "", 120);
     if (condition.length < 2) {
@@ -249,8 +279,12 @@ class Page {
     } catch (error) {
       this.searching = false;
       this.renderResults();
-      this.setStatus("search-status", String(error.message || error));
-      return { ok: false, reason: String(error.message || error) };
+      // The registry module words its own refusals. Anything else is the browser failing
+      // to reach it, which it reports in words no visitor should have to read.
+      const known = /^(ClinicalTrials\.gov|Give a condition|Refused)/.test(String(error?.message || ""));
+      const reason = known ? error.message : "The registry could not be reached. Check your connection and search again.";
+      this.setStatus("search-status", reason);
+      return { ok: false, reason: reason };
     }
     await this.ledger.record("registry", "clinicaltrials.gov", `A search for one condition${place ? " and a place" : ""}. No other detail about you.`);
     this.searching = false;
@@ -291,6 +325,9 @@ class Page {
         confirm: "Send and check",
         decline: "Check without AI",
       });
+      if (agreed === null) {
+        return { ok: false, reason: "The visitor closed the dialog without choosing, so nothing was checked and nothing was sent." };
+      }
       if (agreed) {
         this.consents.model = this.aiRoute();
       } else {
@@ -319,7 +356,13 @@ class Page {
       await this.ledger.record("model", this.aiFunded() ? `${this.aiHost()} (this site's free demo relay)` : this.aiHost(), `${result.modelCalls} small questions, each with your age, sex, conditions, medicines and history and one criterion of study ${id}. Not your country or city.`);
     }
     this.results.set(id, result);
+    // The redraw replaces the card's buttons. If focus was on one of them, or was left
+    // on a control that is no longer in view, put it on this card's main button.
+    const lost = !document.activeElement || document.activeElement === document.body || !Page.inView(document.activeElement);
     this.renderResults();
+    if (lost) {
+      document.querySelector(`#study-${CSS.escape(id)} .study-actions button`)?.focus({ preventScroll: true });
+    }
     return { ok: true, result: Page.slimResult(result) };
   }
 
@@ -341,7 +384,9 @@ class Page {
       points.push({ id: row.id, text: row.label, verdict: row.verdict, note: row.detail });
     }
     for (const row of result.criteria) {
-      points.push({ id: row.id, kind: row.kind, text: row.text, verdict: row.verdict, note: row.note });
+      // A point set aside as an instruction to an AI is shown to the visitor on the page,
+      // but its text is withheld from the assistant, as it is from the judge.
+      points.push({ id: row.id, kind: row.kind, text: row.blocked ? "" : row.text, withheld: row.blocked === true, verdict: row.verdict, note: row.note });
     }
     return {
       id: result.nctId,
@@ -425,6 +470,11 @@ class Page {
     set("#p-conditions", this.profile.conditions.join("\n"));
     set("#p-medications", this.profile.medications.join("\n"));
     set("#p-history", this.profile.history.join("\n"));
+    this.showProfileError(null);
+    const example = document.querySelector("#profile-example");
+    if (example) {
+      example.hidden = !this.isExamplePerson();
+    }
     const condition = document.querySelector("#s-condition");
     if (condition && !condition.value && this.profile.conditions[0]) {
       condition.value = this.profile.conditions[0];
@@ -487,7 +537,7 @@ class Page {
       actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.printSheet(result) }, icon("printer"), "Print my questions"));
     }
     if (study.desk) {
-      actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.askDesk(study) }, icon("building-2"), `Ask ${study.desk.short}'s own assistant`));
+      actions.append(h("button", { type: "button", class: "btn btn-ghost", onclick: () => this.askDesk(study) }, icon("message-square"), `Ask ${study.desk.short}'s own assistant`));
     }
     const meta = h("p", { class: "meta" },
       study.sample ? h("span", { class: "study-id", text: id }) : h("a", { class: "study-id", href: study.url, target: "_blank", rel: "noopener noreferrer", text: id }),
@@ -534,7 +584,7 @@ class Page {
         type: "button", class: `filter ${key}`, "aria-pressed": filter === key ? "true" : "false",
         onclick: () => {
           this.filters.set(id, key);
-          this.renderResults();
+          Page.transition(() => this.renderResults());
         },
       }, label, h("span", { class: "count", text: String(count) })));
     }
@@ -559,10 +609,34 @@ class Page {
         h("span", { class: "tally-fits", text: `${result.counts.fits} fit` }),
         result.modelCalls ? h("span", { class: "tally-calls", text: `${result.modelCalls} AI calls` }) : null),
       grid,
+      h("p", { class: "grid-legend" },
+        "One dot per point, in the study's order.",
+        h("span", { class: "key fits" }, h("i", { class: "cell fits", "aria-hidden": "true" }), "fits"),
+        h("span", { class: "key ask" }, h("i", { class: "cell ask", "aria-hidden": "true" }), "to ask"),
+        h("span", { class: "key conflict" }, h("i", { class: "cell conflict", "aria-hidden": "true" }), "may rule out"),
+        "Select a dot to jump to its point."),
       result.criteriaTruncated ? h("p", { class: "hint-line", text: "This study has more criteria than this page checks in one go. Read the rest on the registry." }) : null,
       tabs,
       list,
+      filter !== "all" && !result.counts[filter] ? h("p", { class: "points-empty", text: `No point is marked “${VERDICT_WORDS[filter].toLowerCase()}” in this check.` }) : null,
       h("p", { class: "caveat" }, icon("triangle-alert"), result.caveat));
+  }
+
+  /**
+   * Run a redraw as a view transition where the browser has them and the visitor has
+   * not asked for less motion. The redraw itself is the same either way.
+   */
+  static transition(redraw) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) {
+      redraw();
+      return;
+    }
+    document.documentElement.dataset.transition = "filter";
+    const transition = document.startViewTransition(redraw);
+    transition.finished.finally(() => {
+      delete document.documentElement.dataset.transition;
+    });
   }
 
   /**
@@ -580,6 +654,7 @@ class Page {
         const card = event.currentTarget.closest(".study");
         const list = card.querySelector(".points");
         list.dataset.filter = "all";
+        card.querySelector(".points-empty")?.remove();
         for (const button of card.querySelectorAll(".filter")) {
           button.setAttribute("aria-pressed", button.classList.contains("all") ? "true" : "false");
         }
@@ -592,15 +667,23 @@ class Page {
   }
 
   static pointItem(row, facts) {
-    const pips = h("span", { class: "pips", "aria-label": `Votes: ${row.votes.true} true, ${row.votes.false} false, ${row.votes.unknown} not stated, ${row.flagged} discarded` });
-    for (const [answer, letter] of [["true", "T"], ["false", "F"], ["unknown", "?"]]) {
+    // Each pip is one answer from the model to the statement as written: true, false or
+    // not stated. It is not a verdict, so the pips share one neutral colour; the badge
+    // carries the verdict, after code has applied "must" or "must not".
+    const pips = h("span", { class: "pips", role: "img" });
+    const said = [];
+    for (const [answer, letter, word] of [["true", "T", "true"], ["false", "F", "false"], ["unknown", "?", "not stated"]]) {
       for (let index = 0; index < row.votes[answer]; index += 1) {
-        pips.append(h("i", { class: `pip pip-${answer}`, text: letter }));
+        pips.append(h("i", { class: `pip pip-${answer}`, text: letter, "aria-hidden": "true" }));
+        said.push(word);
       }
     }
     for (let index = 0; index < row.flagged; index += 1) {
-      pips.append(h("i", { class: "pip pip-flag", text: "×" }));
+      pips.append(h("i", { class: "pip pip-flag", text: "×", "aria-hidden": "true" }));
+      said.push("discarded");
     }
+    pips.setAttribute("aria-label", `${said.length} ${said.length === 1 ? "vote" : "votes"}: ${said.join(", ")}`);
+    pips.title = "The model's answers to this statement: T true, F false, ? not stated, × discarded";
     let basis = "";
     if (row.factIds?.length) {
       for (const fact of facts || []) {
@@ -674,26 +757,21 @@ class Page {
    */
   printSheet(result) {
     const sheet = document.querySelector("#print-sheet");
-    const section = (title, rows) => {
-      if (!rows.length) {
-        return null;
-      }
-      const list = h("ol", {});
-      for (const row of rows) {
-        list.append(h("li", {}, h("p", { text: row.text || row.label }), row.note || row.detail ? h("p", { class: "sheet-note", text: row.note || row.detail }) : null, h("p", { class: "sheet-line", text: "Answer: ______________________________" })));
-      }
-      return h("section", {}, h("h2", { text: title }), list);
-    };
-    const all = result.structured.concat(result.criteria);
-    sheet.replaceChildren(
+    const parts = [
       h("h1", { text: "Questions for the study team" }),
       h("p", { text: `${result.title} (${result.nctId})` }),
       h("p", { text: result.sample ? "Made-up study, for demonstration only." : result.url }),
       h("p", { class: "sheet-note", text: result.caveat }),
-      section("Points that may rule this study out. Check each one.", all.filter((row) => row.verdict === "conflict")),
-      section("Points my details do not settle. Please tell me.", all.filter((row) => row.verdict === "ask")),
-      h("p", { class: "sheet-note", text: `Prepared with Winnow on ${new Date().toISOString().slice(0, 10)} from the public ClinicalTrials.gov record. Not medical advice.` }),
-    );
+    ];
+    for (const section of QuestionSheet.sections(result)) {
+      const list = h("ol", {});
+      for (const row of section.rows) {
+        list.append(h("li", {}, h("p", { text: row.text }), row.note ? h("p", { class: "sheet-note", text: row.note }) : null, h("p", { class: "sheet-line", text: "Answer: ______________________________" })));
+      }
+      parts.push(h("section", {}, h("h2", { text: section.title }), list));
+    }
+    parts.push(h("p", { class: "sheet-note", text: `Prepared with Winnow on ${new Date().toISOString().slice(0, 10)} from the public ClinicalTrials.gov record. Not medical advice.` }));
+    sheet.replaceChildren(...parts);
     window.print();
   }
 
@@ -721,10 +799,12 @@ class Page {
    * Ask the visitor a yes/no question in a modal dialog. Focus starts on the heading,
    * so a stray Enter confirms nothing. Escape declines.
    *
-   * :return: A promise of true when the visitor pressed the confirm button.
+   * :return: A promise of true when the visitor pressed the confirm button, false for the
+   *   decline button, and null when the dialog was closed without choosing (Escape).
    */
   static confirm({ title, sentence, details = [], confirm, decline }) {
     return new Promise((resolve) => {
+      const opener = document.activeElement;
       const heading = h("h2", { id: "winnow-dialog-title", tabindex: "-1", autofocus: true, text: title });
       const list = h("dl", {});
       for (const [label, value] of details) {
@@ -743,6 +823,10 @@ class Page {
           dialog.close();
         }
         dialog.remove();
+        // Back to the control that opened the dialog, if it is still there to see.
+        if (opener?.isConnected && Page.inView(opener)) {
+          opener.focus({ preventScroll: true });
+        }
         resolve(agreed);
       };
       const dialog = h("dialog", { class: "winnow-dialog", "aria-labelledby": "winnow-dialog-title" },
@@ -752,11 +836,43 @@ class Page {
         h("div", { class: "row" },
           h("button", { type: "button", class: "primary", onclick: () => finish(true) }, confirm),
           h("button", { type: "button", class: "quiet", onclick: () => finish(false) }, decline)));
-      dialog.addEventListener("cancel", () => finish(false));
-      dialog.addEventListener("close", () => finish(false));
+      dialog.addEventListener("cancel", () => finish(null));
+      dialog.addEventListener("close", () => finish(null));
       document.body.append(dialog);
       dialog.showModal();
     });
+  }
+
+  /**
+   * Show a refused detail beside its field, mark the field and move focus to it. With
+   * no refusal, clear all of that.
+   *
+   * :param refusal: {reason, field} from Profile.normalise, or null.
+   */
+  showProfileError(refusal) {
+    const error = document.querySelector("#profile-error");
+    if (!error) {
+      return;
+    }
+    for (const field of document.querySelectorAll("#profile-form [aria-invalid]")) {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    }
+    error.hidden = !refusal;
+    error.textContent = refusal ? refusal.reason : "";
+    const field = refusal ? document.querySelector(`#p-${refusal.field}`) : null;
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "profile-error");
+      // Directly under the field, where the eye already is.
+      field.closest("label").after(error);
+      field.focus();
+    }
+  }
+
+  static inView(node) {
+    const box = node.getBoundingClientRect?.();
+    return Boolean(box) && box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
   }
 
   // ---- wiring --------------------------------------------------------------------
@@ -773,21 +889,26 @@ class Page {
         age: data.get("age"), sex: data.get("sex"), country: data.get("country"), city: data.get("city"),
         conditions: data.get("conditions"), medications: data.get("medications"), history: data.get("history"),
       });
-      const error = document.querySelector("#profile-error");
-      error.hidden = outcome.ok;
-      error.textContent = outcome.ok ? "" : outcome.reason;
+      this.showProfileError(outcome.ok ? null : outcome);
       this.setStatus("profile-status", outcome.ok ? "Saved in this tab." : "");
       if (outcome.ok) {
         toast("Details saved in this tab");
-      } else {
-        document.querySelector(`#p-${outcome.field}`)?.focus();
       }
     });
+    const condition = document.querySelector("#s-condition");
+    condition?.addEventListener("input", () => condition.removeAttribute("aria-invalid"));
     document.querySelector("#search-form")?.addEventListener("submit", (event) => {
       event.preventDefault();
-      this.searchTrials({ condition: document.querySelector("#s-condition").value });
+      if (condition.value.trim().length < 2) {
+        condition.setAttribute("aria-invalid", "true");
+        this.setStatus("search-status", "Type a condition to search for, such as type 2 diabetes.");
+        condition.focus();
+        return;
+      }
+      this.searchTrials({ condition: condition.value });
     });
     document.querySelector("#forget")?.addEventListener("click", () => this.askForget());
+    document.querySelector("#try-sample")?.addEventListener("click", () => this.trySample());
     document.querySelector("#ledger-verify")?.addEventListener("click", () => this.verifyLedger());
     document.querySelector("#ledger-export")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(this.ledger.entries, null, 2)], { type: "application/json" });

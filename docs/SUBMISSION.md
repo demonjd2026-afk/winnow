@@ -52,15 +52,22 @@ key, in which case nothing passes through the site:
 unchanged: public manifest and network, six site actions, a closed peer policy, a peer
 on a second origin with a shared read and a shared write, and a bridge that shares two
 public reads with every site. A publisher-funded router with per-visitor and daily
-allowances, so judges can try it with no key. 46 unit tests, the official build and partner checks, and
+allowances, so judges can try it with no key. 48 unit tests, the official build and partner checks, and
 a browser test against the live registry. Strict CSP, zero third-party scripts.
 Measured on one model so far, every run published with its misses: 0 of 42 injections sent past the guard produced an unsupported answer; on 128 labelled cases the judge made three confident errors across four runs, each turned into a fix and a test case, and the latest run made none.
 
-**Design.** A three-pane workspace across the full page: your details, the studies, and
-the assistant with the disclosure log. Light and dark themes, an action palette
-(Ctrl or Cmd K), a criterion grid that fills in as votes arrive, filters on every result,
-a printable question sheet. Readable type (Atkinson Hyperlegible), keyboard and
-screen-reader support, reduced motion respected.
+**Design.** The first screen says what Winnow does and offers one button, "Try the sample
+check", that fills in a made-up person and starts a real check, with the usual consent
+dialog first. Behind the headline a quiet field of points passes three screens and thins
+out at each one: the tagline as a picture, drawn with WebGL, with a still frame where
+WebGL or motion is not wanted. Below it the workspace is one surface in three panes:
+your details, the studies, and the assistant with the sent log. A result shows one dot
+per criterion (shape as well as colour carries the verdict), the votes behind each
+point, filters, and a printable question sheet. The assistant's pane fits the window so
+the composer is always in view; its chat is the reference runtime's, restyled from
+outside. Light and dark themes, an action palette (Ctrl or Cmd K), a menu on small
+screens. Readable type (Atkinson Hyperlegible Next), keyboard and screen-reader support,
+text and field contrast checked, reduced motion respected.
 
 **Potential impact.** Patients and caregivers get a private first pass and better
 questions. Research sites get a way to say "still enrolling here" in their own voice,

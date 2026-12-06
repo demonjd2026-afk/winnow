@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f5c4d.svg)](LICENSE)
 [![Open Agentic Web: MVP Profile 0.3](https://img.shields.io/badge/open%20agentic%20web-MVP%20profile%200.3-1d4f91.svg)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-[![Tests: 37 passing](https://img.shields.io/badge/tests-46%20passing-0f5c4d.svg)](#tests)
+[![Tests: 48 passing](https://img.shields.io/badge/tests-48%20passing-0f5c4d.svg)](#tests)
 [![Third-party scripts: 0](https://img.shields.io/badge/third--party%20scripts-0-9a6200.svg)](SECURITY.md)
 
 <!-- After recording the demo: add docs/thumbnail.png and replace VIDEO_ID.
@@ -86,7 +86,7 @@ with `git revert` of the hosting commit on a scratch branch.
 ## Tests
 
 ```shell
-cd site && node --test "tests/*.test.mjs"     # 42 tests
+cd site && node --test "tests/*.test.mjs"     # 44 tests
 cd desk && node --test "tests/*.test.mjs"     # 4 tests
 node $SKILL/scripts/build_network.mjs site/winnow_trial_desk.hocon --manifest site/agent-manifest.json --check
 node $SKILL/scripts/build_network.mjs desk/mistral_bay_desk.hocon --manifest desk/agent-manifest.json --check
