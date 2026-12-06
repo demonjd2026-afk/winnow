@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winnow: check clinical trials point by point, in your browser</title>
+  <meta name="description" content="Winnow checks recruiting clinical trials from ClinicalTrials.gov against your situation one criterion at a time, in your own browser. Your health details never go to a trial site or a recruiter.">
+  <!--
+    Content Security Policy. No third-party scripts, styles, fonts or images are loaded.
+    connect-src lists every origin this page can talk to: the registry, the AI providers
+    the settings panel offers, and the one partner site in agent-manifest.json. A visitor
+    who types another provider URL under Advanced settings needs it added here.
+    tools/set-origins.mjs rewrites the partner origin for hosting.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://clinicaltrials.gov https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com http://localhost:8081; frame-src 'self' http://localhost:8081; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#you">Skip to the form</a>
+  <header class="top">
+    <a class="wordmark" href="#" aria-label="Winnow, home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M4 9h24M7 16h18M11 23h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="28.5" r="1.8" fill="currentColor"/></svg>
+      <span>Winnow</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#you">About you</a>
+      <a href="#find">Find studies</a>
+      <a href="#ledger">What left this browser</a>
+      <a href="#assistant">Assistant</a>
+      <a href="#how">How it works</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">An open agentic website · runs in your browser</p>
+      <h1 id="hero-title">Half a million studies.<br><em>A handful worth a conversation.</em></h1>
+      <p class="lede">Winnow reads the fine print of recruiting clinical trials and checks it against your situation, one criterion at a time. The criteria come to you. Your health details never go to a trial site, a recruiter or to us.</p>
+      <ul class="promises">
+        <li><strong>Code decides, the model reads.</strong> Each criterion is one small question, answered several times and put to a vote.</li>
+        <li><strong>It says “ask” a lot.</strong> If your details do not settle a point, it goes on your list of questions, not into a guess.</li>
+        <li><strong>You see every send.</strong> A tamper-evident log shows what left this browser and where it went.</li>
+      </ul>
+      <div class="sieve" aria-hidden="true" id="hero-sieve"></div>
+    </section>
+
+    <section id="you" class="panel" aria-labelledby="you-title">
+      <div class="panel-head">
+        <span class="step">1</span>
+        <div>
+          <h2 id="you-title">About you</h2>
+          <p>Give only what you are comfortable giving. It stays in this tab and is erased when you close it. Do not enter a name or contact details: nothing here needs them.</p>
+        </div>
+      </div>
+      <form id="profile-form" novalidate>
+        <div class="grid-2">
+          <label>Age in years
+            <input id="p-age" name="age" inputmode="numeric" autocomplete="off" maxlength="3">
+          </label>
+          <label>Sex
+            <select id="p-sex" name="sex">
+              <option value="">Prefer not to say</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </label>
+          <label>Country
+            <input id="p-country" name="country" autocomplete="off" maxlength="60" placeholder="India">
+          </label>
+          <label>City <span class="hint">optional, narrows the search</span>
+            <input id="p-city" name="city" autocomplete="off" maxlength="60">
+          </label>
+        </div>
+        <label>Conditions you have been diagnosed with <span class="hint">one per line</span>
+          <textarea id="p-conditions" name="conditions" rows="3" autocomplete="off" placeholder="type 2 diabetes&#10;chronic kidney disease stage 3"></textarea>
+        </label>
+        <div class="grid-2">
+          <label>Medicines you take <span class="hint">one per line</span>
+            <textarea id="p-medications" name="medications" rows="3" autocomplete="off" placeholder="metformin 500 mg twice a day"></textarea>
+          </label>
+          <label>Other history worth knowing <span class="hint">one per line</span>
+            <textarea id="p-history" name="history" rows="3" autocomplete="off" placeholder="heart attack in 2019&#10;not pregnant"></textarea>
+          </label>
+        </div>
+        <p id="profile-error" class="form-error" role="alert" hidden></p>
+        <div class="row">
+          <button type="submit" class="primary">Save these details</button>
+          <button type="button" id="forget" class="quiet">Forget everything</button>
+          <p id="profile-status" class="status" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="find" class="panel" aria-labelledby="find-title">
+      <div class="panel-head">
+        <span class="step">2</span>
+        <div>
+          <h2 id="find-title">Find recruiting studies</h2>
+          <p>The search sends one condition and a place to ClinicalTrials.gov, the public registry run by the U.S. National Library of Medicine. Nothing else about you is sent.</p>
+        </div>
+      </div>
+      <form id="search-form" class="search" novalidate>
+        <label>Condition
+          <input id="s-condition" name="condition" autocomplete="off" maxlength="120" placeholder="type 2 diabetes">
+        </label>
+        <button type="submit" class="primary">Search the registry</button>
+      </form>
+      <p id="search-status" class="status" role="status"></p>
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+
+    <section id="ledger" class="panel" aria-labelledby="ledger-title">
+      <div class="panel-head">
+        <span class="step">3</span>
+        <div>
+          <h2 id="ledger-title">What left this browser</h2>
+          <p>Every request this page makes for you is written here, with where it went and what kind of information it carried. Each line is chained to the one before it with SHA-256, so a missing or edited line shows.</p>
+        </div>
+      </div>
+      <div id="ledger-list" class="ledger"></div>
+      <div class="row">
+        <button type="button" id="ledger-verify" class="quiet">Verify the chain</button>
+        <button type="button" id="ledger-export" class="quiet">Download as JSON</button>
+        <p id="ledger-status" class="status" role="status"></p>
+      </div>
+    </section>
+
+    <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+      <div class="panel-head">
+        <span class="step">4</span>
+        <div>
+          <h2 id="assistant-heading">Or just say it</h2>
+          <p>The assistant fills in the form above, searches and runs checks for you, and can ask a research site's own assistant whether it is still enrolling. It uses the same code as the buttons on this page.</p>
+        </div>
+      </div>
+      <p class="assistant-note">Your messages, the details you saved and the study text go to the AI provider you choose in the settings below, paid for with your own key. This site has no AI key of its own and earns nothing from any study. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="how" class="panel how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works, and what it cannot do</h2>
+      <div class="grid-3">
+        <article>
+          <h3>One criterion, one question</h3>
+          <p>A study's criteria are split into single points by plain code. Each point is put to an AI model as one small question: is this true for the person, false, or not stated? The model is not told whether the point lets people in or keeps them out. Code applies that afterwards.</p>
+        </article>
+        <article>
+          <h3>A vote, not an opinion</h3>
+          <p>Each question is asked several times. An answer counts only when it leads by two votes and quotes your own words. Malformed or unsupported answers are thrown away, not repaired. No clear winner means “ask the study team”. The method follows Cognizant AI Lab's MAKER research on error-corrected agents.</p>
+        </article>
+        <article>
+          <h3>Other people's text is data</h3>
+          <p>Registry text and replies from other sites are cleaned of hidden characters, fenced, and refused if they try to instruct a model. A request to another site is blocked if it contains your health details.</p>
+        </article>
+      </div>
+      <div class="limits">
+        <h3>Limits you should know</h3>
+        <ul>
+          <li>This is not medical advice and not a decision on whether you can join a study. Only the study team can decide that.</li>
+          <li>AI models make mistakes. Voting lowers the error rate; it does not remove it. Read the criteria yourself and take the question sheet to your doctor.</li>
+          <li>Your details do go to the AI provider you choose, to answer the questions. They do not go to the registry, to research sites or to this site's host.</li>
+          <li>Registry records are written by sponsors and can be out of date. A site listed as recruiting may have closed.</li>
+          <li>Only recruiting studies on ClinicalTrials.gov are searched.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Study data comes from <a href="https://clinicaltrials.gov" rel="noopener noreferrer" target="_blank">ClinicalTrials.gov</a>, U.S. National Library of Medicine. The NLM does not endorse or review this site.</p>
+    <p>Winnow is an open agentic website (MVP Profile 0.3). Its agent network is public: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="winnow_trial_desk.network.json">winnow_trial_desk.network.json</a>. Fonts: Fraunces and Atkinson Hyperlegible, SIL Open Font License.</p>
+  </footer>
+
+  <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+</body>
+</html>

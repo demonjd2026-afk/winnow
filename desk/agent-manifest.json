@@ -1,0 +1,78 @@
+{
+  "brand": "Mistral Bay Research Unit Assistant",
+  "networks": [
+    {
+      "name": "mistral_bay_desk",
+      "front_man": "desk_assistant",
+      "hocon": "./mistral_bay_desk.network.json",
+      "description": "Ask whether our studies are taking new participants, what the visits involve and which languages we speak. Made-up demo site.",
+      "tags": [
+        "agentified-website",
+        "clinical-research-site",
+        "demo"
+      ],
+      "sample_queries": [
+        "Is study MB-DEMO-01 still enrolling, and when was that last checked?",
+        "How many visits does MB-DEMO-01 need?",
+        "Is MB-DEMO-02 open?",
+        "Can I join the diabetes study?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mistral_bay_desk",
+    "front_man": "desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4f91"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mistral_bay_desk",
+        "front_man": "desk_assistant",
+        "aliases": [
+          "mistral_bay_desk",
+          "desk_assistant"
+        ],
+        "url": "mistral_bay_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_study_status",
+      "register_interest"
+    ]
+  }
+}

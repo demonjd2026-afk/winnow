@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+demo/
+.env
+.env.*
+_to_delete/

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 980" width="1480" height="980" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34474d"/></marker></defs>
+<rect width="1480" height="980" fill="#f6f3ec"/>
+<text x="40" y="52" font-size="28" font-weight="700" fill="#17262b">Winnow: architecture</text>
+<text x="40" y="80" font-size="15" fill="#56676c">Everything inside the green lane runs in the visitor's browser. Arrows that cross a lane boundary are the only data that leaves, and each is logged.</text>
+<rect x="30" y="104" width="960" height="690" rx="16" fill="#eef4ef" stroke="#0f5c4d" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="48" y="132" font-size="15" font-weight="700" fill="#0f5c4d">VISITOR'S BROWSER  ·  Winnow origin (static files, no server)</text>
+<rect x="56" y="150" width="280" height="150" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="56" y="150" width="280" height="7" rx="3" fill="#0f5c4d"/>
+<text x="70" y="181" font-size="15" font-weight="700" fill="#17262b">Page</text>
+<text x="70" y="202" font-size="12.5" fill="#56676c">Profile form (kept in this tab only)</text>
+<text x="70" y="220" font-size="12.5" fill="#56676c">Search, study cards, criterion grid</text>
+<text x="70" y="238" font-size="12.5" fill="#56676c">Consent dialogs, question sheet</text>
+<text x="70" y="256" font-size="12.5" fill="#56676c">index.html · js/app.js</text>
+<rect x="366" y="150" width="290" height="150" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="366" y="150" width="290" height="7" rx="3" fill="#1d4f91"/>
+<text x="380" y="181" font-size="15" font-weight="700" fill="#17262b">Agent runtime (nsDeploy, unchanged)</text>
+<text x="380" y="202" font-size="12.5" fill="#56676c">trial_navigator  (front agent)</text>
+<text x="380" y="220" font-size="12.5" fill="#56676c">criterion_judge  (one narrow question)</text>
+<text x="380" y="238" font-size="12.5" fill="#56676c">BYOK settings, consent card, limits</text>
+<text x="380" y="256" font-size="12.5" fill="#56676c">winnow_trial_desk.network.json</text>
+<rect x="686" y="150" width="280" height="150" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="686" y="150" width="280" height="7" rx="3" fill="#1d4f91"/>
+<text x="700" y="181" font-size="15" font-weight="700" fill="#17262b">Site actions  website_*</text>
+<text x="700" y="202" font-size="12.5" fill="#56676c">get_desk_state · set_profile</text>
+<text x="700" y="220" font-size="12.5" fill="#56676c">search_trials · check_trial</text>
+<text x="700" y="238" font-size="12.5" fill="#56676c">get_trial_result</text>
+<text x="700" y="256" font-size="12.5" fill="#56676c">forget_everything (asks first)</text>
+<rect x="56" y="350" width="280" height="170" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="56" y="350" width="280" height="7" rx="3" fill="#0f5c4d"/>
+<text x="70" y="381" font-size="15" font-weight="700" fill="#17262b">Deterministic core</text>
+<text x="70" y="402" font-size="12.5" fill="#56676c">Criteria: splits registry text</text>
+<text x="70" y="420" font-size="12.5" fill="#56676c">Prefilter: age, sex, status, place</text>
+<text x="70" y="438" font-size="12.5" fill="#56676c">Winnower: applies polarity,</text>
+<text x="70" y="456" font-size="12.5" fill="#56676c">counts, writes the headline</text>
+<text x="70" y="474" font-size="12.5" fill="#56676c">Never says "eligible"</text>
+<rect x="366" y="350" width="290" height="170" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="366" y="350" width="290" height="7" rx="3" fill="#9a6200"/>
+<text x="380" y="381" font-size="15" font-weight="700" fill="#17262b">Voting judge  (MAKER-style)</text>
+<text x="380" y="402" font-size="12.5" fill="#56676c">1 criterion + facts per call</text>
+<text x="380" y="420" font-size="12.5" fill="#56676c">First-to-ahead-by-k votes (k=2)</text>
+<text x="380" y="438" font-size="12.5" fill="#56676c">Red flags discarded, not repaired</text>
+<text x="380" y="456" font-size="12.5" fill="#56676c">Quote must match the visitor's words</text>
+<text x="380" y="474" font-size="12.5" fill="#56676c">No winner → "ask the study team"</text>
+<rect x="686" y="350" width="280" height="170" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="686" y="350" width="280" height="7" rx="3" fill="#a43a26"/>
+<text x="700" y="381" font-size="15" font-weight="700" fill="#17262b">Guard  (LLM security)</text>
+<text x="700" y="402" font-size="12.5" fill="#56676c">Strips hidden / bidi characters</text>
+<text x="700" y="420" font-size="12.5" fill="#56676c">Refuses text that steers a model</text>
+<text x="700" y="438" font-size="12.5" fill="#56676c">Fences data with one-time marker</text>
+<text x="700" y="456" font-size="12.5" fill="#56676c">Blocks health details in any</text>
+<text x="700" y="474" font-size="12.5" fill="#56676c">request to another site</text>
+<rect x="56" y="570" width="440" height="190" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="56" y="570" width="440" height="7" rx="3" fill="#6b4ea0"/>
+<text x="70" y="601" font-size="15" font-weight="700" fill="#17262b">Ledger</text>
+<text x="70" y="622" font-size="12.5" fill="#56676c">Hash-chained (SHA-256) record of every send:</text>
+<text x="70" y="640" font-size="12.5" fill="#56676c">destination and data category, never the data, never a key</text>
+<text x="70" y="658" font-size="12.5" fill="#56676c">Verify and export in the page</text>
+<rect x="526" y="570" width="440" height="190" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="526" y="570" width="440" height="7" rx="3" fill="#1d4f91"/>
+<text x="540" y="601" font-size="15" font-weight="700" fill="#17262b">Action bridge  (for other agent sites)</text>
+<text x="540" y="622" font-size="12.5" fill="#56676c">find_recruiting_trials · get_trial_criteria</text>
+<text x="540" y="640" font-size="12.5" fill="#56676c">Public registry data only, shared with every site</text>
+<text x="540" y="658" font-size="12.5" fill="#56676c">Runs in a hidden frame: no profile, no key there</text>
+<text x="540" y="676" font-size="12.5" fill="#56676c">bridge/bridge-actions.js</text>
+<rect x="1030" y="104" width="420" height="190" rx="16" fill="#eef2f8" stroke="#1d4f91" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1048" y="132" font-size="15" font-weight="700" fill="#1d4f91">PUBLIC REGISTRY</text>
+<rect x="1056" y="146" width="368" height="128" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="1056" y="146" width="368" height="7" rx="3" fill="#1d4f91"/>
+<text x="1070" y="177" font-size="15" font-weight="700" fill="#17262b">ClinicalTrials.gov API v2</text>
+<text x="1070" y="198" font-size="12.5" fill="#56676c">U.S. National Library of Medicine</text>
+<text x="1070" y="216" font-size="12.5" fill="#56676c">Live recruiting studies, CORS-enabled</text>
+<text x="1070" y="234" font-size="12.5" fill="#56676c">Receives: one condition + a place</text>
+<rect x="1030" y="318" width="420" height="190" rx="16" fill="#f8f2e4" stroke="#9a6200" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1048" y="346" font-size="15" font-weight="700" fill="#9a6200">VISITOR'S OWN AI PROVIDER (BYOK)</text>
+<rect x="1056" y="360" width="368" height="128" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="1056" y="360" width="368" height="7" rx="3" fill="#9a6200"/>
+<text x="1070" y="391" font-size="15" font-weight="700" fill="#17262b">LLM router the visitor chose</text>
+<text x="1070" y="412" font-size="12.5" fill="#56676c">Otari, OpenRouter, any OpenAI-compatible</text>
+<text x="1070" y="430" font-size="12.5" fill="#56676c">Receives: facts + one criterion per call</text>
+<text x="1070" y="448" font-size="12.5" fill="#56676c">Never: country, city, key in any other place</text>
+<rect x="1030" y="532" width="420" height="262" rx="16" fill="#f8ece8" stroke="#a43a26" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1048" y="560" font-size="15" font-weight="700" fill="#a43a26">RESEARCH SITE  ·  second origin</text>
+<rect x="1056" y="574" width="368" height="96" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="1056" y="574" width="368" height="7" rx="3" fill="#a43a26"/>
+<text x="1070" y="605" font-size="15" font-weight="700" fill="#17262b">Site desk network + bridge</text>
+<text x="1070" y="626" font-size="12.5" fill="#56676c">mistral_bay_desk · get_study_status (read)</text>
+<text x="1070" y="644" font-size="12.5" fill="#56676c">Receives: a study id and a question</text>
+<rect x="1056" y="686" width="368" height="90" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="1056" y="686" width="368" height="7" rx="3" fill="#a43a26"/>
+<text x="1070" y="717" font-size="15" font-weight="700" fill="#17262b">Site's own window</text>
+<text x="1070" y="738" font-size="12.5" fill="#56676c">register_interest: visitor types name and</text>
+<text x="1070" y="756" font-size="12.5" fill="#56676c">phone there. They never reach an agent.</text>
+<path d="M336 225L366 225" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M656 225L686 225" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M826 300L826 350" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M686 435L656 435" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M366 435L336 435" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M511 350L511 300" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M966 200L1056 200" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<rect x="949.6" y="173" width="122.80000000000001" height="19" rx="9" fill="#f6f3ec" stroke="#d6cfbf"/>
+<text x="1011" y="187" font-size="11.5" text-anchor="middle" fill="#17262b">condition + place</text>
+<path d="M966 404L1056 414" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<rect x="913.4" y="313" width="193.20000000000002" height="19" rx="9" fill="#f6f3ec" stroke="#d6cfbf"/>
+<text x="1010" y="327" font-size="11.5" text-anchor="middle" fill="#17262b">facts + 1 criterion, k times</text>
+<path d="M966 470L1056 610" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<rect x="875.0" y="509" width="270.0" height="19" rx="9" fill="#f6f3ec" stroke="#d6cfbf"/>
+<text x="1010" y="523" font-size="11.5" text-anchor="middle" fill="#17262b">study id + question (after consent card)</text>
+<path d="M196 520L196 570" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M746 760L746 836" stroke="#34474d" stroke-width="1.8" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="30" y="822" width="960" height="128" rx="16" fill="#f1edf7" stroke="#6b4ea0" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="48" y="850" font-size="15" font-weight="700" fill="#6b4ea0">OTHER AGENT SITES</text>
+<rect x="526" y="850" width="440" height="84" rx="10" fill="#fffdf8" stroke="#d6cfbf"/>
+<rect x="526" y="850" width="440" height="7" rx="3" fill="#6b4ea0"/>
+<text x="540" y="881" font-size="15" font-weight="700" fill="#17262b">Any open agentic website</text>
+<text x="540" y="902" font-size="12.5" fill="#56676c">Loads Winnow's network after its own visitor consents</text>
+<g font-size="12.5" fill="#17262b"><rect x="56" y="864" width="14" height="14" fill="#0f5c4d"/><text x="78" y="876">Code decides</text><rect x="196" y="864" width="14" height="14" fill="#9a6200"/><text x="218" y="876">Model reads, votes</text><rect x="56" y="888" width="14" height="14" fill="#a43a26"/><text x="78" y="900">Security boundary</text><rect x="196" y="888" width="14" height="14" fill="#1d4f91"/><text x="218" y="900">Open agentic web spec surface</text><rect x="56" y="912" width="14" height="14" fill="#6b4ea0"/><text x="78" y="924">Audit and interop</text><path d="M196 919h40" stroke="#34474d" stroke-width="1.8" stroke-dasharray="6 4"/><text x="244" y="924">Needs the visitor's consent each time</text></g>
+</svg>

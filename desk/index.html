@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mistral Bay Research Unit (made-up demo site)</title>
+  <meta name="description" content="A made-up clinical research site that publishes its own agent, so other agent sites can ask it whether a study is still enrolling.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com; frame-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/desk.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header>
+    <span class="brand">Mistral Bay Research Unit</span>
+    <span class="demo">Made-up demo site. Nobody can join these studies.</span>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Our current studies</h1>
+      <p>We keep this page up to date ourselves. It can be newer than the registry record, which the study's sponsor updates. Other websites' assistants may ask ours what is on this page; they get nothing else.</p>
+    </section>
+    <section id="studies" aria-label="Studies at this site"></section>
+    <section class="panel" aria-labelledby="interest-title">
+      <h2 id="interest-title">Ask the study team to call you</h2>
+      <form id="interest-form" novalidate>
+        <div class="field"><label for="interest-study">Study</label><select id="interest-study" name="study"></select></div>
+        <div class="field"><label for="interest-name">Name the team should ask for</label><input id="interest-name" name="name" autocomplete="name" maxlength="80"></div>
+        <div class="field"><label for="interest-phone">Phone number</label><input id="interest-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></div>
+        <div class="actions"><button type="submit">Ask the team to call me</button></div>
+        <p id="interest-status" role="status"></p>
+      </form>
+    </section>
+    <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Mistral Bay Research Unit</h2>
+      <p>The assistant answers from this page's study list: whether a study is taking new participants here, the visits, languages and travel support.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer><p>Built with the Winnow Site Desk kit: one data file, one network file. Its agent network is public: <a href="agent-manifest.json">agent-manifest.json</a>.</p></footer>
+</body>
+</html>

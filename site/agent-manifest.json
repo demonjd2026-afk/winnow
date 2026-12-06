@@ -1,0 +1,87 @@
+{
+  "brand": "Winnow Assistant",
+  "networks": [
+    {
+      "name": "winnow_trial_desk",
+      "front_man": "trial_navigator",
+      "hocon": "./winnow_trial_desk.network.json",
+      "description": "Tell me about your situation in plain words. I can search recruiting studies on ClinicalTrials.gov and check one study's criteria point by point.",
+      "tags": [
+        "agentified-website",
+        "health",
+        "clinical-trials"
+      ],
+      "sample_queries": [
+        "I am 58, female, with type 2 diabetes and chronic kidney disease, and I take metformin. I live in India.",
+        "Find recruiting studies for type 2 diabetes in India.",
+        "Check the first study point by point.",
+        "Ask the research site whether the sample study is still enrolling and how many visits it needs.",
+        "Am I eligible for this study?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the research site desks in allowed_peers, after the visitor agrees, plus page-local actions. Requests that carry the visitor's health details are blocked by the page before the consent card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "winnow_trial_desk",
+    "front_man": "trial_navigator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5c4d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "winnow_trial_desk",
+        "front_man": "trial_navigator",
+        "aliases": [
+          "winnow_trial_desk",
+          "trial_navigator"
+        ],
+        "url": "winnow_trial_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "set_profile",
+      "search_trials",
+      "check_trial",
+      "get_trial_result",
+      "forget_everything",
+      "find_recruiting_trials",
+      "get_trial_criteria"
+    ]
+  }
+}

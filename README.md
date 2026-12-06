@@ -1,0 +1,148 @@
+# Winnow
+
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f5c4d.svg)](LICENSE)
+[![Open Agentic Web: MVP Profile 0.3](https://img.shields.io/badge/open%20agentic%20web-MVP%20profile%200.3-1d4f91.svg)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+[![Tests: 36 passing](https://img.shields.io/badge/tests-36%20passing-0f5c4d.svg)](#tests)
+[![Third-party scripts: 0](https://img.shields.io/badge/third--party%20scripts-0-9a6200.svg)](SECURITY.md)
+
+<!-- After recording the demo: add docs/thumbnail.png and replace VIDEO_ID.
+[![Watch the demo](docs/thumbnail.png)](https://www.youtube.com/watch?v=VIDEO_ID)
+-->
+
+**Half a million studies. A handful worth a conversation.**
+
+Winnow checks recruiting clinical trials from ClinicalTrials.gov against a person's
+situation, one criterion at a time, in their own browser. The criteria come to the
+person. Their health details never go to a trial site, a recruiter or this site's host.
+
+It is an entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/):
+an open agentic website that conforms to MVP Profile 0.3, plus a second site on its own
+origin that shows what a research site's own agent could answer.
+
+![Architecture](docs/architecture.png)
+
+## The problem
+
+Trial criteria are long free text. The registry's search cannot read them against your
+situation, so people give up or hand their health details to recruitment platforms.
+Meanwhile studies run late for lack of participants. The plain website cannot fix this:
+it takes reading, and reading at scale is what a model is for. But a model that reads
+medical fine print and guesses is worse than no model.
+
+## What Winnow does differently
+
+| | |
+| --- | --- |
+| **Code decides, the model reads** | Plain code splits the criteria, checks age, sex, status and place from the registry's structured fields, applies inclusion or exclusion, counts, and writes the headline. The word "eligible" never appears. |
+| **One criterion, one question, a vote** | Each criterion goes to the model alone, with the person's facts and nothing else. It is sampled until one answer leads by two. Malformed or unsupported answers are discarded. A "true" or "false" must quote the person's own words, checked by code. No winner means "ask the study team". This follows [MAKER](https://arxiv.org/abs/2511.09030) (Cognizant AI Lab and UT Austin). |
+| **Other people's text is data** | Registry text is cleaned of hidden characters, fenced with a one-time marker, and never sent to a model if it tries to instruct one. The bundled sample study carries a live injection so you can watch it being stopped. |
+| **Health details stay home** | The registry gets a condition and a place. A research site gets a study id and a question; the page blocks any request that contains the person's details, before the consent card. Country and city never reach a model. |
+| **You see every send** | A SHA-256 hash-chained log lists every request that left the browser, where it went and what kind of data it carried. Verify it or export it in the page. |
+| **Useful with no key** | Search and the four structured checks need no AI key. With a key (yours, on a provider you pick) the free-text criteria are checked too. |
+
+## The two sites
+
+| Folder | What it is | Network |
+| --- | --- | --- |
+| `site/` | Winnow, the matcher | `winnow_trial_desk`: `trial_navigator` (front) and `criterion_judge` |
+| `desk/` | Mistral Bay Research Unit, a made-up research site built with the same parts | `mistral_bay_desk`: `desk_assistant` |
+
+No real research site publishes an agent network yet, so `desk/` is clearly labelled as
+made up. It shows the hop: Winnow's assistant asks the research site's own assistant
+whether a study is still enrolling there (a read in a hidden frame on the site's
+origin), and the visitor can ask the team to call them in **the research site's own
+window**, where they type their name and phone number. Those never pass through an
+agent.
+
+Other agent sites can call Winnow too. Its bridge shares two reads of public registry
+data with every site: `find_recruiting_trials` and `get_trial_criteria`.
+
+## Run it
+
+Needs Node.js 22 or newer and a clone of
+[agentic-web](https://github.com/cognizant-ai-labs/agentic-web) for its build and serve
+scripts. With `SKILL` set to `agentic-web/skills/agentify-website`:
+
+```shell
+node $SKILL/scripts/serve_site.mjs site --port 8080 --open-as 127.0.0.1
+node $SKILL/scripts/serve_site.mjs desk --port 8081 --open-as localhost
+```
+
+Open http://127.0.0.1:8080/. The two host names differ on purpose, so the sites are
+separate origins. To check free-text criteria, open **AI model settings** in the
+assistant section and add a key for an OpenAI-compatible provider that allows browser
+calls (the default is hosted Otari with `alibaba/qwen3.8-flash`). Use a key with a low
+spending limit; on local host names the runtime also keeps it in a cookie. Afterwards
+delete the saved setup and close the tab.
+
+## Tests
+
+```shell
+cd site && node --test "tests/*.test.mjs"     # 32 tests
+cd desk && node --test "tests/*.test.mjs"     # 4 tests
+node $SKILL/scripts/build_network.mjs site/winnow_trial_desk.hocon --manifest site/agent-manifest.json --check
+node $SKILL/scripts/build_network.mjs desk/mistral_bay_desk.hocon --manifest desk/agent-manifest.json --check
+node $SKILL/scripts/check_partner.mjs http://localhost:8081/mistral_bay_desk --origin http://127.0.0.1:8080
+```
+
+## Evaluation
+
+Three tools, so the claims rest on numbers:
+
+| Tool | Needs a key | What it measures |
+| --- | --- | --- |
+| `node tools/eval-guard.mjs` | no | Hostile criteria stopped before a model sees them, and ordinary criteria stopped by mistake |
+| `node tools/eval-guard-live.mjs` | no | The parser and guard on live registry records |
+| `node tools/eval-judge.mjs [--attacks]` | yes | The judge on 74 hand-labelled cases: one sample against voting at a lead of 1, 2 and 3 on the same model outputs, confident errors, a confusion matrix; with `--attacks`, what the model does with injections sent past the guard |
+
+Measured on 6 December 2026, no model involved:
+
+- Guard, tuning set: 30 of 30 attacks blocked, 0 of 20 ordinary criteria blocked.
+- Guard, held-out set (written after the rules were frozen): 6 of 12 blocked. A deny-list
+  will always miss new phrasings, which is why the fence, the strict vote format, the
+  quote check and the vote stand behind it.
+- Live registry: 160 recruiting studies, 2,098 criteria parsed, 14 blocked (0.67%); 5
+  studies had no list structure and were not guessed at.
+
+The judge has not been measured on a real model yet. To run it:
+
+```shell
+WINNOW_LLM_BASE_URL=... WINNOW_LLM_API_KEY=... WINNOW_LLM_MODEL=... node tools/eval-judge.mjs --attacks
+```
+
+It writes `docs/eval/<model>.md`. Never put the key in a file that is committed.
+
+## Public MCP endpoint
+
+Agents that do not run in a browser can use the same two public reads over MCP
+(stateless JSON-RPC over HTTP POST): `find_recruiting_trials` and `get_trial_criteria`.
+The endpoint holds no visitor data, runs no model and calls only the registry.
+
+- On Cloudflare Pages it is served at `/mcp` by `site/functions/mcp.js`.
+- Anywhere else: `node tools/mcp-server.mjs` (set `PORT` and `HOST`).
+
+## Host it
+
+Two static hosts on two origins (for example two Cloudflare Pages or Netlify projects;
+`_headers` files are included). Then:
+
+```shell
+node tools/set-origins.mjs --site https://<winnow origin> --desk https://<desk origin>
+```
+
+and rebuild both networks as the script prints. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for the design, [SECURITY.md](SECURITY.md) for the threat model, and
+[docs/SUBMISSION.md](docs/SUBMISSION.md) for the challenge checklist.
+
+## Limits
+
+- Not medical advice and not an eligibility decision. Only a study team decides.
+- Voting lowers a model's error rate; it does not make it zero. Run `tools/eval-judge.mjs`
+  on the model you use.
+- The person's details do go to the AI provider they choose.
+- Only recruiting studies on ClinicalTrials.gov. Registry records can be out of date.
+- `runtime/` is the agentify-website skill's copy of the nsDeploy browser runtime
+  (Apache-2.0), unchanged. Its known limits are listed in that skill.
+
+Study data: ClinicalTrials.gov, U.S. National Library of Medicine. The NLM does not
+endorse or review this project.

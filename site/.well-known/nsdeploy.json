@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "winnow_trial_desk",
+      "front_man": "trial_navigator",
+      "aliases": [
+        "winnow_trial_desk",
+        "trial_navigator"
+      ],
+      "url": "winnow_trial_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
