@@ -9,8 +9,9 @@ an automated script checks conformance before that.
       Live at https://winnow-trials.jayanthdolai.workers.dev and https://mistral-bay-desk.jayanthdolai.workers.dev.
 - [x] `check_partner.mjs` passes for both live URLs.
 - [ ] Run the official validation script when it is published.
-- [ ] Free demo mode: the three secrets set on the Winnow Worker, a hard spending limit on the key, and a check of the live chat with no key.
-- [ ] Manual pass with a real key: profile by chat, search, check a real study, the desk hop, the interest window, forget everything.
+- [x] Free demo mode: the three secrets set on the Winnow Worker, and a check of the live chat with no key.
+- [ ] A hard spending limit on the relay's key at the provider.
+- [x] Manual pass on the live sites, no key: profile by chat, check the sample study, the desk hop, the interest window (reference returned, details not), ledger verify. Earlier, with a key: search and a real study.
 - [ ] Run `tools/eval-judge.mjs --attacks` on a small open model and one stronger model; commit `docs/eval/*.md` and put the numbers in the description.
 - [ ] Open a pull request adding both sites to `docs/agentic_websites.md` in agentic-web.
 - [ ] Video under 2 minutes, public on YouTube, your own narration, the site running in a browser, no third-party logos or music.

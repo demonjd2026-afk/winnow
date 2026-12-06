@@ -14,7 +14,9 @@ export const DESK = {
 
 export const SAMPLE_STUDY = {
   nctId: "MB-DEMO-01",
-  url: "",
+  // Not on any registry. The link is the made-up research site's own page for it, so the
+  // assistant has somewhere true to point.
+  url: `${new URL(DESK.network).origin}/#study-MB-DEMO-01`,
   title: "Made-up study: a once-weekly tablet for adults with type 2 diabetes and reduced kidney function",
   status: "RECRUITING",
   lastUpdate: "2026-11-20",
