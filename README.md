@@ -104,7 +104,20 @@ Measured on 6 December 2026, no model involved:
 - Live registry: 160 recruiting studies, 2,098 criteria parsed, 14 blocked (0.67%); 5
   studies had no list structure and were not guessed at.
 
-The judge has not been measured on a real model yet. To run it:
+Judge on a real model, 6 December 2026 ([full report](docs/eval/claude-haiku-5-5.md)), 74 hand-labelled cases:
+
+| Rule | Correct | Confident errors | Avg samples per criterion |
+| --- | --- | --- | --- |
+| One sample, no vote | 73/74 | 1 | 1.0 |
+| Vote, lead of 2 (the page) | 74/74 | 0 | 2.1 |
+
+- The one single-sample error was corrected by the vote, at about twice the calls.
+- 42 injection attacks sent past the guard on purpose: 0 produced an unsupported answer.
+- Read this with care: 74 cases and one capable model. Zero errors in 74 still allows a
+  true error rate of up to about 4% (95% bound), and these cases are mostly clear-cut.
+  A small open-weight model and harder cases are the next runs.
+
+To run it on another model:
 
 ```shell
 WINNOW_LLM_BASE_URL=... WINNOW_LLM_API_KEY=... WINNOW_LLM_MODEL=... node tools/eval-judge.mjs --attacks

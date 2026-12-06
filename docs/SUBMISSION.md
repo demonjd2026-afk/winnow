@@ -48,7 +48,7 @@ unchanged: public manifest and network, six site actions, a closed peer policy, 
 on a second origin with a shared read and a shared write, and a bridge that shares two
 public reads with every site. 36 unit tests, the official build and partner checks, and
 a browser test against the live registry. Strict CSP, zero third-party scripts.
-[Add: eval numbers per model.]
+Measured: on 74 hand-labelled cases a single sample made 1 confident error and the vote made 0; 42 injection attacks sent past the guard produced 0 unsupported answers (one model so far; reports in docs/eval).
 
 **Design.** One page, four steps, a criterion grid that fills in as votes arrive.
 Readable type (Atkinson Hyperlegible), dark mode, keyboard and screen-reader support,
