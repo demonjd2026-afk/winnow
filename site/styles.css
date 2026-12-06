@@ -498,6 +498,9 @@ dialog.assistant-review button.assistant-decline { color: var(--ink); background
 dialog.assistant-review details { margin-top: 12px; font-size: .85rem; }
 dialog.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 dialog.winnow-dialog[open], dialog.palette[open] { animation: rise .18s cubic-bezier(.2, .7, .2, 1); }
+/* The title takes focus when a dialog opens, so a screen reader starts there. It is not a
+   control, so it shows no focus ring; the buttons keep theirs. */
+dialog.winnow-dialog h2:focus, dialog.assistant-review h2:focus { outline: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 
 .palette { width: min(620px, 94vw); margin-top: 14vh; padding: 0; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-pane); overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .6); }
