@@ -1,4 +1,5 @@
 # Files in this folder that are not part of the public site.
+worker.js
 wrangler.jsonc
 .assetsignore
 .wrangler

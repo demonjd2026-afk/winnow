@@ -153,8 +153,8 @@ Agents that do not run in a browser can use the same two public reads over MCP
 (stateless JSON-RPC over HTTP POST): `find_recruiting_trials` and `get_trial_criteria`.
 The endpoint holds no visitor data, runs no model and calls only the registry.
 
-- On Cloudflare Workers it is served at `/mcp` by `site/worker.js`; every other path is
-  a static file.
+- On Cloudflare Workers it is served at `/mcp` by `site/worker.js`. That Worker also
+  answers `/` with the home page; every other path is a static file under its exact name.
 - Anywhere else: `node tools/mcp-server.mjs` (set `PORT` and `HOST`).
 
 ## Host it
