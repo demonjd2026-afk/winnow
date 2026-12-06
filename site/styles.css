@@ -245,6 +245,11 @@ button.cell:hover { transform: scale(1.18); }
 #agent-app label { margin-top: 0; font-weight: 400; }
 #agent-app input, #agent-app select, #agent-app textarea { margin-top: 0; }
 #agent-app button { font-weight: 400; }
+/* The runtime paints agent cards white whatever the theme; give them the theme's surface
+   so their text stays readable in the dark theme. */
+#agent-app .ns-anode { background: var(--raised); color: var(--ink); }
+#agent-app .ns-anode.idle .ns-adot { background: var(--line-strong); }
+#agent-app a { color: var(--primary); }
 .assistant-panels { display: grid; gap: 10px; }
 .assistant-panels > [data-ns-slot] { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 /* A fixed height, so a long conversation scrolls inside the chat and never pushes the

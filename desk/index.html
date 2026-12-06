@@ -7,36 +7,155 @@
   <meta name="description" content="A made-up clinical research site that publishes its own agent, so other agent sites can ask it whether a study is still enrolling.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com https://api.anthropic.com; frame-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <!-- Sets the saved theme before first paint, so the page never flashes the wrong one. -->
+  <script src="js/theme.js"></script>
   <script type="module" src="js/desk.js"></script>
   <script type="module" src="site.js"></script>
 </head>
-<body>
-  <header>
-    <span class="brand">Mistral Bay Research Unit</span>
-    <span class="demo">Made-up demo site. Nobody can join these studies.</span>
+<body class="page">
+  <a class="skip" href="#studies">Skip to the studies</a>
+  <p class="demo-strip" role="note">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ban"></use></svg>
+    Made-up demo site. Mistral Bay Research Unit does not exist and nobody can join these studies.
+  </p>
+
+  <header class="masthead" id="masthead">
+    <div class="masthead-in">
+      <a class="wordmark" href="#top" aria-label="Mistral Bay Research Unit, top of page">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"></rect><path d="M6 9h20M9 16h14M12.5 23h7"></path></svg>
+        <span>Mistral Bay <span class="wordmark-unit">Research Unit</span></span>
+      </a>
+      <nav class="mainnav" aria-label="Sections">
+        <a href="#studies">Studies</a>
+        <a href="#taking-part">Taking part</a>
+        <a href="#call">Ask for a call</a>
+        <a href="#agents">For other assistants</a>
+        <a href="#assistant">Assistant</a>
+      </nav>
+      <button type="button" class="tool" id="theme-toggle" aria-label="Switch to dark theme">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="icons.svg#sun"></use></svg>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="icons.svg#moon"></use></svg>
+      </button>
+    </div>
   </header>
-  <main>
-    <section class="intro">
-      <h1>Our current studies</h1>
-      <p>We keep this page up to date ourselves. It can be newer than the registry record, which the study's sponsor updates. Other websites' assistants may ask ours what is on this page; they get nothing else.</p>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-in">
+        <div class="hero-copy">
+          <h1 id="hero-title">Which studies are open here, straight from the site that runs them.</h1>
+          <p class="lede">We keep this page up to date ourselves. It can be newer than the registry record, which the study's sponsor updates. Other websites' assistants may ask ours what is on this page; they get nothing else.</p>
+          <div class="hero-actions">
+            <a class="btn btn-light" href="#studies">See the studies</a>
+            <a class="btn btn-outline" href="#call">
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#phone"></use></svg>
+              Ask for a call
+            </a>
+          </div>
+        </div>
+        <aside class="board" aria-labelledby="board-title">
+          <header class="board-head">
+            <h2 id="board-title">At this site today</h2>
+            <p id="board-count"></p>
+          </header>
+          <ol class="board-rows" id="board-rows"></ol>
+          <p class="board-foot">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#clock"></use></svg>
+            <span id="board-checked"></span>
+          </p>
+        </aside>
+      </div>
     </section>
-    <section id="studies" aria-label="Studies at this site"></section>
-    <section class="panel" aria-labelledby="interest-title">
-      <h2 id="interest-title">Ask the study team to call you</h2>
-      <form id="interest-form" novalidate>
-        <div class="field"><label for="interest-study">Study</label><select id="interest-study" name="study"></select></div>
-        <div class="field"><label for="interest-name">Name the team should ask for</label><input id="interest-name" name="name" autocomplete="name" maxlength="80"></div>
-        <div class="field"><label for="interest-phone">Phone number</label><input id="interest-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></div>
-        <div class="actions"><button type="submit">Ask the team to call me</button></div>
-        <p id="interest-status" role="status"></p>
-      </form>
+
+    <section class="band" id="studies" aria-labelledby="studies-title">
+      <div class="band-head">
+        <h2 id="studies-title">Our current studies</h2>
+        <p>Site-level facts: whether we are taking new participants here, what the visits involve, which languages the team speaks and what travel support there is.</p>
+      </div>
+      <div class="studies" id="study-list"></div>
     </section>
-    <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask Mistral Bay Research Unit</h2>
-      <p>The assistant answers from this page's study list: whether a study is taking new participants here, the visits, languages and travel support.</p>
-      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below.</p>
+
+    <section class="band band-tint" id="taking-part" aria-labelledby="taking-part-title">
+      <div class="band-head">
+        <h2 id="taking-part-title">How asking about a study works</h2>
+        <p>Asking is not joining. Nothing on this page enrols anyone.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Ask for a call</h3>
+          <p>Use the form on this page. If another website's assistant brought you here, it opens a window on this site and you type your details in that window, not in its chat.</p>
+        </li>
+        <li>
+          <h3>The study team calls once</h3>
+          <p>They talk the study through and answer your questions. The call does not enrol you.</p>
+        </li>
+        <li>
+          <h3>You decide</h3>
+          <p>You can say no at any time, before the call or after it.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band split" aria-label="Ask for a call, and what other assistants can do here">
+      <div class="panel" id="call">
+        <h2 id="interest-title">Ask the study team to call you</h2>
+        <p class="panel-note">Demo site: nothing is stored or sent, and nobody will call.</p>
+        <form id="interest-form" novalidate aria-labelledby="interest-title">
+          <div class="field"><label for="interest-study">Study</label><select id="interest-study" name="study"></select></div>
+          <div class="field"><label for="interest-name">Name the team should ask for</label><input id="interest-name" name="name" autocomplete="name" maxlength="80"></div>
+          <div class="field"><label for="interest-phone">Phone number</label><input id="interest-phone" name="phone" type="tel" autocomplete="tel" maxlength="24"></div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#phone"></use></svg>
+              Ask the team to call me
+            </button>
+          </div>
+          <p id="interest-status" class="form-status" role="status" hidden></p>
+        </form>
+      </div>
+
+      <div class="agents" id="agents">
+        <h2>What other websites' assistants can do here</h2>
+        <p>This site publishes its own agent. An assistant on another website can call it, with the visitor's agreement, and gets only what is listed here.</p>
+        <dl class="grants">
+          <div class="grant">
+            <dt>
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#globe"></use></svg>
+              Read the study list
+              <code>get_study_status</code>
+            </dt>
+            <dd>Open to every site. It returns the facts on this page and nothing else.</dd>
+          </div>
+          <div class="grant">
+            <dt>
+              <svg class="icon" aria-hidden="true"><use href="icons.svg#lock"></use></svg>
+              Open the call-back window
+              <code>register_interest</code>
+            </dt>
+            <dd>Only for the sites named below. They send a study id. The window opens on this site and the visitor types their name and phone number here, so those never pass through an agent, a model or the calling site. The caller gets a reference back.</dd>
+          </div>
+        </dl>
+        <p class="callers-title">Sites that may open the call-back window</p>
+        <ul class="callers" id="callers"></ul>
+        <p class="agent-links">
+          <a href="agent-manifest.json"><svg class="icon" aria-hidden="true"><use href="icons.svg#code-xml"></use></svg>agent-manifest.json</a>
+          <a href="mistral_bay_desk.network.json"><svg class="icon" aria-hidden="true"><use href="icons.svg#code-xml"></use></svg>mistral_bay_desk.network.json</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="assistant" class="band band-tint assistant" aria-labelledby="assistant-heading">
+      <div class="band-head">
+        <h2 id="assistant-heading">Ask Mistral Bay Research Unit</h2>
+        <p>The assistant answers from this page's study list: whether a study is taking new participants here, the visits, languages and travel support.</p>
+      </div>
+      <p class="assistant-note">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>
+        Your messages and this page's data go to the LLM provider you choose in the settings below.
+      </p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
@@ -48,6 +167,35 @@
       </div>
     </section>
   </main>
-  <footer><p>Built with the Winnow Site Desk kit: one data file, one network file. Its agent network is public: <a href="agent-manifest.json">agent-manifest.json</a>.</p></footer>
+
+  <footer class="footer">
+    <div class="footer-in">
+      <div class="footer-brand">
+        <p class="wordmark">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"></rect><path d="M6 9h20M9 16h14M12.5 23h7"></path></svg>
+          <span>Mistral Bay <span class="wordmark-unit">Research Unit</span></span>
+        </p>
+        <p>A made-up research site. It shows how a study site can publish its own agent, so that other websites' assistants can ask it what is true at the site today.</p>
+      </div>
+      <nav aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#studies">Our current studies</a></li>
+          <li><a href="#taking-part">How asking works</a></li>
+          <li><a href="#call">Ask for a call</a></li>
+          <li><a href="#assistant">Assistant</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Agent network files">
+        <h2>Agent network</h2>
+        <ul>
+          <li><a href="agent-manifest.json">agent-manifest.json</a></li>
+          <li><a href="mistral_bay_desk.network.json">mistral_bay_desk.network.json</a></li>
+          <li><a href=".well-known/nsdeploy.json">.well-known/nsdeploy.json</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-base">Built with the Winnow Site Desk kit: one data file, one network file. Everything on this site is invented for a demonstration.</p>
+  </footer>
 </body>
 </html>
