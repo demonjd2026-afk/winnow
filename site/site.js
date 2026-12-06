@@ -65,6 +65,10 @@ export class AssistantMount {
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
+      // The stylesheet reads this: in a short window the plain "connected" line gives its
+      // row to the chat (the runtime's badge beside it says the same), and every other
+      // state stays in view.
+      status.dataset.state = needsKey ? "needs-key" : "connected";
       const demoNote = document.querySelector("#demo-mode-note");
       if (demoNote) {
         demoNote.hidden = !funded;
@@ -76,6 +80,7 @@ export class AssistantMount {
     } catch (error) {
       // The page must keep working without the assistant.
       status.textContent = "The assistant could not load. You can still use the page directly.";
+      status.dataset.state = "failed";
       console.error("Assistant startup failed", error);
       return null;
     }

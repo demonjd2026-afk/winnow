@@ -544,24 +544,57 @@ dialog.winnow-dialog h2:focus, dialog.assistant-review h2:focus { outline: none;
   .chat-shell { display: flex; flex-direction: column; min-height: 0; }
   .chat-shell > [data-ns-slot="chat"] { flex: 1; height: auto; min-height: 0; }
   .prompts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
-  .assistant-panels > [data-ns-slot="agents"] { max-height: 84px; overflow: auto; scrollbar-width: thin; }
+  /* The agent list is one row that never wraps and is never cut: each agent is a single
+     line (name and address; its role is in the details it opens), and a long row scrolls
+     sideways with no scrollbar. */
+  .assistant-panels > [data-ns-slot="agents"] { overflow: hidden; }
   /* The pane's tab already says "Assistant": the runtime's title is kept for assistive
      technology and the row is given to its status badge and developer switch. */
   #agent-app .ns-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #agent-app .ns-header { justify-content: space-between; }
-  #agent-app .ns-agents { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  #agent-app .ns-agents { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  #agent-app .ns-agents::-webkit-scrollbar { display: none; }
+  #agent-app .ns-agents > :is(h3, .ns-status) { flex: none; white-space: nowrap; }
   #agent-app:not([data-dev="true"]) #ns-anodes { display: contents; }
+  #agent-app .ns-agents .ns-anode { flex: none; max-width: none; }
+  #agent-app .ns-agents .ns-ameta { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  #agent-app .ns-agents .ns-arole { display: none; }
   /* The developer view replaces the agent list with the execution trace: give it room. */
   #agent-app[data-dev="true"] .assistant-panels { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  #agent-app[data-dev="true"] .assistant-panels > [data-ns-slot="agents"] { max-height: none; }
+  #agent-app[data-dev="true"] .assistant-panels > [data-ns-slot="agents"] { overflow: auto; scrollbar-width: thin; }
 }
 /* Short windows (a 768-pixel-high laptop): trim the chrome so the messages keep room. */
 @media (min-width: 1181px) and (max-height: 820px) {
-  .assistant-panels > [data-ns-slot="agents"] { max-height: 44px; }
-  .assistant-note.demo-mode { padding: 6px 10px; font-size: .76rem; line-height: 1.35; }
-  #assistant-status { margin: 4px 0 6px; }
-  .tabpanel { padding-top: 8px; padding-bottom: 10px; }
-  .assistant-panels { min-height: 220px; }
+  .pane-side .tabs [role="tab"] { min-height: 38px; }
+  .tabpanel { padding-top: 6px; padding-bottom: 8px; }
+  .assistant-about > summary { font-size: .78rem; }
+  .assistant-sends { margin-top: 4px; }
+  .assistant-note.demo-mode { margin-top: 5px; padding: 5px 8px; font-size: .76rem; line-height: 1.32; }
+  #assistant-status { margin: 4px 0 5px; font-size: .76rem; }
+  /* "Assistant connected to this page." stays for assistive technology and leaves the
+     screen: the runtime's badge in the next row says the model is set up. A missing key,
+     a failed start or any later message keeps its line. */
+  #assistant-status[data-state="connected"] { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #assistant-status[data-state="connected"] + #agent-app { margin-top: 6px; }
+  #assistant > #agent-app { gap: 6px; }
+  #agent-app .ns-devtoggle { height: 24px; }
+  /* The runtime's own rows, as slim as a 24-pixel target allows. */
+  #agent-app .ns-settings > summary { padding: 3px 10px; font-size: .76rem; line-height: 18px; }
+  #agent-app .ns-chat > details { padding: 0 12px !important; }
+  #agent-app .ns-chat > details[open] { padding-bottom: 6px !important; }
+  #agent-app .ns-chat > details > summary { padding: 3px 0; line-height: 18px; }
+  .assistant-panels { gap: 6px; min-height: 220px; }
+  #agent-app .ns-msgs { gap: 12px; padding: 10px 14px 6px; }
+  #agent-app .ns-inputbar { margin: 0 10px 8px; padding: 4px; }
+  #agent-app .ns-inputbar .ns-input, #agent-app .ns-inputbar button { min-height: 36px; }
+  .prompts { padding: 0 10px 8px; }
+  .prompt { min-height: 26px; }
+  #agent-app .ns-agents .ns-anode { padding: 3px 9px; }
+}
+/* Very short windows: the demo-mode note already says where messages go, so the general
+   line above it gives its row to the messages. */
+@media (min-width: 1181px) and (max-height: 700px) {
+  #assistant:has(#demo-mode-note:not([hidden])) > .assistant-note:not(.demo-mode) { display: none; }
 }
 @media (max-width: 1400px) {
   .workspace { grid-template-columns: minmax(236px, 16.5rem) minmax(0, 1fr) minmax(340px, 24rem); }

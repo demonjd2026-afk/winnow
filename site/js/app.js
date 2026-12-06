@@ -453,6 +453,8 @@ class Page {
     const node = document.querySelector(`#${id}`);
     if (node) {
       node.textContent = text;
+      // A new message is no longer the state the page set at start (see site.js).
+      delete node.dataset.state;
     }
   }
 
