@@ -4,7 +4,7 @@
 // (bridge/bridge-actions.js): the definitions, schemas and code are imported from there,
 // so the two doors cannot drift apart. It is stateless JSON-RPC 2.0 over HTTP POST
 // (MCP "Streamable HTTP" with plain JSON answers), written against web-standard Request
-// and Response, so the same file runs on Cloudflare Pages Functions (functions/mcp.js),
+// and Response, so the same file runs on a Cloudflare Worker (worker.js),
 // on Node (tools/mcp-server.mjs) and in tests.
 //
 // Security posture:

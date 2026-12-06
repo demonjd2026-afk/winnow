@@ -145,13 +145,16 @@ Agents that do not run in a browser can use the same two public reads over MCP
 (stateless JSON-RPC over HTTP POST): `find_recruiting_trials` and `get_trial_criteria`.
 The endpoint holds no visitor data, runs no model and calls only the registry.
 
-- On Cloudflare Pages it is served at `/mcp` by `site/functions/mcp.js`.
+- On Cloudflare Workers it is served at `/mcp` by `site/worker.js`; every other path is
+  a static file.
 - Anywhere else: `node tools/mcp-server.mjs` (set `PORT` and `HOST`).
 
 ## Host it
 
-Two static hosts on two origins (for example two Cloudflare Pages or Netlify projects;
-`_headers` files are included). Then:
+Two static hosts on two origins. The repository is set up for two Cloudflare Workers
+connected to it, one with root directory `site` and one with `desk`; each folder has its
+own `wrangler.jsonc` and `_headers`, and there is no build step. Any other static host
+works too (run `tools/mcp-server.mjs` separately for the MCP endpoint). Then:
 
 ```shell
 node tools/set-origins.mjs --site https://<winnow origin> --desk https://<desk origin>

@@ -1,0 +1,9 @@
+// Cloudflare Workers settings for the demo research site: static files only.
+// The name must match the Worker's name in the Cloudflare dashboard.
+{
+  "name": "mistral-bay-desk",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "."
+  }
+}
